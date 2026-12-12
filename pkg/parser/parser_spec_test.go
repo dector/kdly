@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_TODO_AllEscapes(t *testing.T) {
+func TestSpec_AllEscapes(t *testing.T) {
 	input := `node "\"\\\b\f\n\r\t\s"
 `
 
@@ -659,7 +659,7 @@ func Test_BlockCommentNewline(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_BomInitial(t *testing.T) {
+func TestSpec_BomInitial(t *testing.T) {
 	input := string([]byte{0xef, 0xbb, 0xbf, 0x6e, 0x6f, 0x64, 0x65, 0x20, 0x61, 0x72, 0x67, 0x0a})
 
 	doc, err := New().Parse(input)
@@ -674,7 +674,7 @@ func Test_TODO_BomInitial(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_BomLaterFail(t *testing.T) {
+func TestSpec_BomLaterFail(t *testing.T) {
 	input := string([]byte{0x6e, 0x6f, 0x64, 0x65, 0x20, 0xef, 0xbb, 0xbf, 0x61, 0x72, 0x67, 0x0a})
 
 	_, err := New().Parse(input)
@@ -1112,28 +1112,28 @@ func Test_DashDash(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_DotButNoFractionBeforeExponentFail(t *testing.T) {
+func TestSpec_DotButNoFractionBeforeExponentFail(t *testing.T) {
 	input := `node 1.e7`
 
 	_, err := New().Parse(input)
 	assert.Error(t, err)
 }
 
-func Test_TODO_DotButNoFractionFail(t *testing.T) {
+func TestSpec_DotButNoFractionFail(t *testing.T) {
 	input := `node 1.`
 
 	_, err := New().Parse(input)
 	assert.Error(t, err)
 }
 
-func Test_TODO_DotInExponentFail(t *testing.T) {
+func TestSpec_DotInExponentFail(t *testing.T) {
 	input := `node 1.0.0`
 
 	_, err := New().Parse(input)
 	assert.Error(t, err)
 }
 
-func Test_TODO_DotZeroFail(t *testing.T) {
+func TestSpec_DotZeroFail(t *testing.T) {
 	input := `node .0`
 
 	_, err := New().Parse(input)
@@ -1174,7 +1174,7 @@ func Test_Empty(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EmptyArgTypeFail(t *testing.T) {
+func TestSpec_EmptyArgTypeFail(t *testing.T) {
 	input := `node ()10
 `
 
@@ -1282,7 +1282,7 @@ node`
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EmptyNodeTypeFail(t *testing.T) {
+func TestSpec_EmptyNodeTypeFail(t *testing.T) {
 	input := `()node
 `
 
@@ -1290,7 +1290,7 @@ func Test_TODO_EmptyNodeTypeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_EmptyPropTypeFail(t *testing.T) {
+func TestSpec_EmptyPropTypeFail(t *testing.T) {
 	input := `node key=()#false
 `
 
@@ -1298,7 +1298,7 @@ func Test_TODO_EmptyPropTypeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_EmptyQuotedNodeId(t *testing.T) {
+func TestSpec_EmptyQuotedNodeId(t *testing.T) {
 	input := `"" arg
 `
 
@@ -1320,7 +1320,7 @@ func Test_TODO_EmptyQuotedNodeId(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EmptyQuotedPropKey(t *testing.T) {
+func TestSpec_EmptyQuotedPropKey(t *testing.T) {
 	input := `node ""=empty
 `
 
@@ -1342,7 +1342,7 @@ func Test_TODO_EmptyQuotedPropKey(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EmptyStringArg(t *testing.T) {
+func TestSpec_EmptyStringArg(t *testing.T) {
 	input := `node ""
 `
 
@@ -1364,7 +1364,7 @@ func Test_TODO_EmptyStringArg(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EofAfterEscape(t *testing.T) {
+func TestSpec_EofAfterEscape(t *testing.T) {
 	input := `node \`
 
 	doc, err := New().Parse(input)
@@ -1372,7 +1372,7 @@ func Test_TODO_EofAfterEscape(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_ErrBackslashInBareIdFail(t *testing.T) {
+func TestSpec_ErrBackslashInBareIdFail(t *testing.T) {
 	input := `foo123\bar weeee
 `
 
@@ -1380,7 +1380,7 @@ func Test_TODO_ErrBackslashInBareIdFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_EscMultipleNewlines(t *testing.T) {
+func TestSpec_EscMultipleNewlines(t *testing.T) {
 	input := `node "1\
 
 
@@ -1405,7 +1405,7 @@ func Test_TODO_EscMultipleNewlines(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EscNewlineInString(t *testing.T) {
+func TestSpec_EscNewlineInString(t *testing.T) {
 	input := `node "hello\nworld"`
 
 	doc, err := New().Parse(input)
@@ -1415,7 +1415,7 @@ func Test_TODO_EscNewlineInString(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EscUnicodeInString(t *testing.T) {
+func TestSpec_EscUnicodeInString(t *testing.T) {
 	input := `node "hello\u{0a}world"
 `
 
@@ -1426,7 +1426,7 @@ func Test_TODO_EscUnicodeInString(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EscapedWhitespace(t *testing.T) {
+func TestSpec_EscapedWhitespace(t *testing.T) {
 	input := `// All of these strings are the same
 node \
 	"Hello\n\tWorld" \
@@ -1461,7 +1461,7 @@ node \
 	}
 }
 
-func Test_TODO_Escline(t *testing.T) {
+func TestSpec_Escline(t *testing.T) {
 	input := `node \
     arg
 `
@@ -1478,7 +1478,7 @@ func Test_TODO_Escline(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EsclineAfterSemicolon(t *testing.T) {
+func TestSpec_EsclineAfterSemicolon(t *testing.T) {
 	input := `node; \
 node
 `
@@ -1493,7 +1493,7 @@ node
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EsclineAlone(t *testing.T) {
+func TestSpec_EsclineAlone(t *testing.T) {
 	input := `\
 `
 
@@ -1504,7 +1504,7 @@ func Test_TODO_EsclineAlone(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EsclineEmptyLine(t *testing.T) {
+func TestSpec_EsclineEmptyLine(t *testing.T) {
 	input := `\
 
 node
@@ -1522,7 +1522,7 @@ node
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EsclineEndOfNode(t *testing.T) {
+func TestSpec_EsclineEndOfNode(t *testing.T) {
 	input := `a \
 
 b
@@ -1538,7 +1538,7 @@ b
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EsclineInChildBlock(t *testing.T) {
+func TestSpec_EsclineInChildBlock(t *testing.T) {
 	input := `parent {
     child
     \ // comment
@@ -1561,7 +1561,7 @@ func Test_TODO_EsclineInChildBlock(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EsclineLineComment(t *testing.T) {
+func TestSpec_EsclineLineComment(t *testing.T) {
 	input := `node \   // comment
     arg \// comment
     arg2
@@ -1582,7 +1582,7 @@ func Test_TODO_EsclineLineComment(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EsclineNode(t *testing.T) {
+func TestSpec_EsclineNode(t *testing.T) {
 	input := `node1
 \
 node2
@@ -1598,7 +1598,7 @@ node2
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EsclineNodeType(t *testing.T) {
+func TestSpec_EsclineNodeType(t *testing.T) {
 	input := `\
 (type)node
 `
@@ -1616,7 +1616,7 @@ func Test_TODO_EsclineNodeType(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_EsclineSlashdash(t *testing.T) {
+func TestSpec_EsclineSlashdash(t *testing.T) {
 	input := `node
 \
 /-
@@ -1681,7 +1681,7 @@ func Test_FalsePrefixInPropKey(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_FalsePropKeyFail(t *testing.T) {
+func TestSpec_FalsePropKeyFail(t *testing.T) {
 	input := `node false=1
 `
 
@@ -1689,7 +1689,7 @@ func Test_TODO_FalsePropKeyFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_FloatingPointKeywordIdentifierStringsFail(t *testing.T) {
+func TestSpec_FloatingPointKeywordIdentifierStringsFail(t *testing.T) {
 	input := `floats inf -inf nan
 `
 
@@ -1697,7 +1697,7 @@ func Test_TODO_FloatingPointKeywordIdentifierStringsFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_FloatingPointKeywords(t *testing.T) {
+func TestSpec_FloatingPointKeywords(t *testing.T) {
 	input := `floats #inf #-inf #nan
 `
 
@@ -1721,7 +1721,7 @@ func Test_TODO_FloatingPointKeywords(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_HashInIdFail(t *testing.T) {
+func TestSpec_HashInIdFail(t *testing.T) {
 	input := `foo#bar weee
 `
 
@@ -1772,7 +1772,7 @@ func Test_HexInt(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_HexIntUnderscores(t *testing.T) {
+func TestSpec_HexIntUnderscores(t *testing.T) {
 	input := `node 0xABC_def_0123`
 
 	doc, err := New().Parse(input)
@@ -1793,7 +1793,7 @@ func Test_TODO_HexIntUnderscores(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_HexLeadingZero(t *testing.T) {
+func TestSpec_HexLeadingZero(t *testing.T) {
 	input := `node 0x01`
 
 	doc, err := New().Parse(input)
@@ -1814,7 +1814,7 @@ func Test_TODO_HexLeadingZero(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_IllegalCharInBinaryFail(t *testing.T) {
+func TestSpec_IllegalCharInBinaryFail(t *testing.T) {
 	input := `node 0bx01
 `
 
@@ -1822,14 +1822,14 @@ func Test_TODO_IllegalCharInBinaryFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_IllegalCharInHexFail(t *testing.T) {
+func TestSpec_IllegalCharInHexFail(t *testing.T) {
 	input := `node 0x10g10`
 
 	_, err := New().Parse(input)
 	assert.Error(t, err)
 }
 
-func Test_TODO_IllegalCharInOctalFail(t *testing.T) {
+func TestSpec_IllegalCharInOctalFail(t *testing.T) {
 	input := `node 0o45678`
 
 	_, err := New().Parse(input)
@@ -1857,7 +1857,7 @@ another-node
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_IntMultipleUnderscore(t *testing.T) {
+func TestSpec_IntMultipleUnderscore(t *testing.T) {
 	input := `node 1_2_3_4`
 
 	doc, err := New().Parse(input)
@@ -1951,7 +1951,7 @@ func Test_JustSpace(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_JustSpaceInArgTypeFail(t *testing.T) {
+func TestSpec_JustSpaceInArgTypeFail(t *testing.T) {
 	input := `node ( )false
 `
 
@@ -1959,7 +1959,7 @@ func Test_TODO_JustSpaceInArgTypeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_JustSpaceInNodeTypeFail(t *testing.T) {
+func TestSpec_JustSpaceInNodeTypeFail(t *testing.T) {
 	input := `( )node
 `
 
@@ -1967,7 +1967,7 @@ func Test_TODO_JustSpaceInNodeTypeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_JustSpaceInPropTypeFail(t *testing.T) {
+func TestSpec_JustSpaceInPropTypeFail(t *testing.T) {
 	input := `node key=( )0x10
 `
 
@@ -1975,7 +1975,7 @@ func Test_TODO_JustSpaceInPropTypeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_JustTypeNoArgFail(t *testing.T) {
+func TestSpec_JustTypeNoArgFail(t *testing.T) {
 	input := `node (type)
 `
 
@@ -1983,7 +1983,7 @@ func Test_TODO_JustTypeNoArgFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_JustTypeNoNodeIdFail(t *testing.T) {
+func TestSpec_JustTypeNoNodeIdFail(t *testing.T) {
 	input := `(type)
 `
 
@@ -1991,7 +1991,7 @@ func Test_TODO_JustTypeNoNodeIdFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_JustTypeNoPropFail(t *testing.T) {
+func TestSpec_JustTypeNoPropFail(t *testing.T) {
 	input := `node key=(type)
 `
 
@@ -2019,7 +2019,7 @@ node`
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_LeadingZeroBinary(t *testing.T) {
+func TestSpec_LeadingZeroBinary(t *testing.T) {
 	input := `node 0b01
 `
 
@@ -2030,7 +2030,7 @@ func Test_TODO_LeadingZeroBinary(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_LeadingZeroInt(t *testing.T) {
+func TestSpec_LeadingZeroInt(t *testing.T) {
 	input := `node 011
 `
 
@@ -2041,7 +2041,7 @@ func Test_TODO_LeadingZeroInt(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_LeadingZeroOct(t *testing.T) {
+func TestSpec_LeadingZeroOct(t *testing.T) {
 	input := `node 0o01
 `
 
@@ -2052,7 +2052,7 @@ func Test_TODO_LeadingZeroOct(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_LegacyRawStringFail(t *testing.T) {
+func TestSpec_LegacyRawStringFail(t *testing.T) {
 	input := `node r"foo"
 `
 
@@ -2061,7 +2061,7 @@ func Test_TODO_LegacyRawStringFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_LegacyRawStringHashFail(t *testing.T) {
+func TestSpec_LegacyRawStringHashFail(t *testing.T) {
 	input := `node r#"foo"#
 `
 
@@ -2095,7 +2095,7 @@ comments
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineNodes(t *testing.T) {
+func TestSpec_MultilineNodes(t *testing.T) {
 	input := `node \
     arg1 \// comment
     arg2
@@ -2116,7 +2116,7 @@ func Test_TODO_MultilineNodes(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineRawString(t *testing.T) {
+func TestSpec_MultilineRawString(t *testing.T) {
 	input := `node #"""
 hey
 everyone
@@ -2142,7 +2142,7 @@ how goes?
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineRawStringContainingQuotes(t *testing.T) {
+func TestSpec_MultilineRawStringContainingQuotes(t *testing.T) {
 	input := `node ##"""
 """triple-quote"""
 ##"too few quotes"##
@@ -2168,7 +2168,7 @@ func Test_TODO_MultilineRawStringContainingQuotes(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineRawStringEmpty(t *testing.T) {
+func TestSpec_MultilineRawStringEmpty(t *testing.T) {
 	input := `node #"""
 """#`
 
@@ -2190,7 +2190,7 @@ func Test_TODO_MultilineRawStringEmpty(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineRawStringEmptyIndented(t *testing.T) {
+func TestSpec_MultilineRawStringEmptyIndented(t *testing.T) {
 	input := `node #"""
 	"""#`
 
@@ -2212,7 +2212,7 @@ func Test_TODO_MultilineRawStringEmptyIndented(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineRawStringIndented(t *testing.T) {
+func TestSpec_MultilineRawStringIndented(t *testing.T) {
 	input := `node #"""
     hey
    everyone
@@ -2238,7 +2238,7 @@ func Test_TODO_MultilineRawStringIndented(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineRawStringNonMatchingPrefixCharacterErrorFail(t *testing.T) {
+func TestSpec_MultilineRawStringNonMatchingPrefixCharacterErrorFail(t *testing.T) {
 	input := `node #"""
     hey
    everyone
@@ -2252,7 +2252,7 @@ func Test_TODO_MultilineRawStringNonMatchingPrefixCharacterErrorFail(t *testing.
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultilineRawStringNonMatchingPrefixCountErrorFail(t *testing.T) {
+func TestSpec_MultilineRawStringNonMatchingPrefixCountErrorFail(t *testing.T) {
 	input := `node #"""
     hey
  everyone
@@ -2266,7 +2266,7 @@ func Test_TODO_MultilineRawStringNonMatchingPrefixCountErrorFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultilineRawStringSingleLineErrFail(t *testing.T) {
+func TestSpec_MultilineRawStringSingleLineErrFail(t *testing.T) {
 	input := `node #"""one line"""#`
 
 	doc, err := New().Parse(input)
@@ -2275,7 +2275,7 @@ func Test_TODO_MultilineRawStringSingleLineErrFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultilineRawStringSingleQuoteErrFail(t *testing.T) {
+func TestSpec_MultilineRawStringSingleQuoteErrFail(t *testing.T) {
 	input := `node #"
 hey
 everyone
@@ -2289,7 +2289,7 @@ how goes?
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultilineString(t *testing.T) {
+func TestSpec_MultilineString(t *testing.T) {
 	input := `node """
 hey
 everyone
@@ -2315,7 +2315,7 @@ how goes?
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineStringContainingQuotes(t *testing.T) {
+func TestSpec_MultilineStringContainingQuotes(t *testing.T) {
 	input := `node """
 this string contains "quotes", twice""
 """
@@ -2339,7 +2339,7 @@ this string contains "quotes", twice""
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineStringDoubleBackslash(t *testing.T) {
+func TestSpec_MultilineStringDoubleBackslash(t *testing.T) {
 	input := `node """
 a\\ b
 a\\\ b
@@ -2364,7 +2364,7 @@ a\\\ b
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineStringEmpty(t *testing.T) {
+func TestSpec_MultilineStringEmpty(t *testing.T) {
 	input := `node """
 """`
 
@@ -2386,7 +2386,7 @@ func Test_TODO_MultilineStringEmpty(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineStringEmptyIndented(t *testing.T) {
+func TestSpec_MultilineStringEmptyIndented(t *testing.T) {
 	input := `node """
 	"""`
 
@@ -2408,7 +2408,7 @@ func Test_TODO_MultilineStringEmptyIndented(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineStringEscapeDelimiter(t *testing.T) {
+func TestSpec_MultilineStringEscapeDelimiter(t *testing.T) {
 	input := `node """
 \"""
 """
@@ -2421,7 +2421,7 @@ func Test_TODO_MultilineStringEscapeDelimiter(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineStringEscapeInClosingLine(t *testing.T) {
+func TestSpec_MultilineStringEscapeInClosingLine(t *testing.T) {
 	input := `node """
   foo \
 bar
@@ -2443,7 +2443,7 @@ bar
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineStringEscapeInClosingLineShallow(t *testing.T) {
+func TestSpec_MultilineStringEscapeInClosingLineShallow(t *testing.T) {
 	input := `node """
   foo \
 bar
@@ -2465,7 +2465,7 @@ bar
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineStringEscapeNewlineAtEnd(t *testing.T) {
+func TestSpec_MultilineStringEscapeNewlineAtEnd(t *testing.T) {
 	input := `node """
     a
    \
@@ -2486,7 +2486,7 @@ func Test_TODO_MultilineStringEscapeNewlineAtEnd(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineStringEscapeNewlineAtEndFail(t *testing.T) {
+func TestSpec_MultilineStringEscapeNewlineAtEndFail(t *testing.T) {
 	input := `node """
 a
    \
@@ -2497,7 +2497,7 @@ a
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultilineStringFinalWhitespaceEscapeFail(t *testing.T) {
+func TestSpec_MultilineStringFinalWhitespaceEscapeFail(t *testing.T) {
 	input := `node """
   foo
   bar\
@@ -2507,7 +2507,7 @@ func Test_TODO_MultilineStringFinalWhitespaceEscapeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultilineStringIndented(t *testing.T) {
+func TestSpec_MultilineStringIndented(t *testing.T) {
 	input := `node """
     hey
    everyone
@@ -2533,7 +2533,7 @@ func Test_TODO_MultilineStringIndented(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineStringNonLiteralPrefixFail(t *testing.T) {
+func TestSpec_MultilineStringNonLiteralPrefixFail(t *testing.T) {
 	input := `node """
 \s escaped prefix
   literal prefix
@@ -2544,7 +2544,7 @@ func Test_TODO_MultilineStringNonLiteralPrefixFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultilineStringNonMatchingPrefixCharacterErrorFail(t *testing.T) {
+func TestSpec_MultilineStringNonMatchingPrefixCharacterErrorFail(t *testing.T) {
 	input := `node """
     hey
    everyone
@@ -2557,7 +2557,7 @@ func Test_TODO_MultilineStringNonMatchingPrefixCharacterErrorFail(t *testing.T) 
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultilineStringNonMatchingPrefixCountErrorFail(t *testing.T) {
+func TestSpec_MultilineStringNonMatchingPrefixCountErrorFail(t *testing.T) {
 	input := `node """
     hey
  everyone
@@ -2570,7 +2570,7 @@ func Test_TODO_MultilineStringNonMatchingPrefixCountErrorFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultilineStringSingleLineErrFail(t *testing.T) {
+func TestSpec_MultilineStringSingleLineErrFail(t *testing.T) {
 	input := `node """one line"""`
 
 	doc, err := New().Parse(input)
@@ -2578,7 +2578,7 @@ func Test_TODO_MultilineStringSingleLineErrFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultilineStringSingleQuoteErrFail(t *testing.T) {
+func TestSpec_MultilineStringSingleQuoteErrFail(t *testing.T) {
 	input := `node "
 hey
 everyone
@@ -2591,7 +2591,7 @@ how goes?
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultilineStringWhitespaceOnly(t *testing.T) {
+func TestSpec_MultilineStringWhitespaceOnly(t *testing.T) {
 	input := "node \"\" \"\" \"\" \"\\n\\n    \" \"\\n\"\n"
 
 	doc, err := New().Parse(input)
@@ -2612,7 +2612,7 @@ func Test_TODO_MultilineStringWhitespaceOnly(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultilineStringWrappedBinary(t *testing.T) {
+func TestSpec_MultilineStringWrappedBinary(t *testing.T) {
 	input := `node """
     dead\
     beef
@@ -2633,21 +2633,21 @@ func Test_TODO_MultilineStringWrappedBinary(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_MultipleDotsInFloatBeforeExponentFail(t *testing.T) {
+func TestSpec_MultipleDotsInFloatBeforeExponentFail(t *testing.T) {
 	input := `node 1.0.0e7`
 
 	_, err := New().Parse(input)
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultipleDotsInFloatFail(t *testing.T) {
+func TestSpec_MultipleDotsInFloatFail(t *testing.T) {
 	input := `node 1.0.0`
 
 	_, err := New().Parse(input)
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultipleEsInFloatFail(t *testing.T) {
+func TestSpec_MultipleEsInFloatFail(t *testing.T) {
 	input := `node 1.0E10e10
 `
 
@@ -2655,7 +2655,7 @@ func Test_TODO_MultipleEsInFloatFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_MultipleXInHexFail(t *testing.T) {
+func TestSpec_MultipleXInHexFail(t *testing.T) {
 	input := `node 0xx10`
 
 	_, err := New().Parse(input)
@@ -2788,7 +2788,7 @@ func Test_NestedChildren(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_NestedComments(t *testing.T) {
+func TestSpec_NestedComments(t *testing.T) {
 	input := `node /*/* nested */*/ arg
 `
 
@@ -2810,7 +2810,7 @@ func Test_TODO_NestedComments(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_NestedMultilineBlockComment(t *testing.T) {
+func TestSpec_NestedMultilineBlockComment(t *testing.T) {
 	input := `node /*
 hey /*
 how's
@@ -2864,7 +2864,7 @@ node2
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_NewlinesInBlockComment(t *testing.T) {
+func TestSpec_NewlinesInBlockComment(t *testing.T) {
 	input := `node /* hey so
 I was thinking
 about newts */ arg
@@ -2888,7 +2888,7 @@ about newts */ arg
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_NoDecimalExponent(t *testing.T) {
+func TestSpec_NoDecimalExponent(t *testing.T) {
 	input := `node 1e10`
 
 	doc, err := New().Parse(input)
@@ -2898,21 +2898,21 @@ func Test_TODO_NoDecimalExponent(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_NoDigitsInHexFail(t *testing.T) {
+func TestSpec_NoDigitsInHexFail(t *testing.T) {
 	input := `node 0x`
 
 	_, err := New().Parse(input)
 	assert.Error(t, err)
 }
 
-func Test_TODO_NoIntegerDigitFail(t *testing.T) {
+func TestSpec_NoIntegerDigitFail(t *testing.T) {
 	input := `node .1`
 
 	_, err := New().Parse(input)
 	assert.Error(t, err)
 }
 
-func Test_TODO_NoSolidusEscapeFail(t *testing.T) {
+func TestSpec_NoSolidusEscapeFail(t *testing.T) {
 	input := `node "\/"
 `
 
@@ -3071,7 +3071,7 @@ func Test_NullProp(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_NullPropKeyFail(t *testing.T) {
+func TestSpec_NullPropKeyFail(t *testing.T) {
 	input := `node null=1
 `
 
@@ -3191,7 +3191,7 @@ func Test_OnlyLineCommentNewline(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_OptionalChildSemicolon(t *testing.T) {
+func TestSpec_OptionalChildSemicolon(t *testing.T) {
 	input := `node {foo;bar;baz}
 `
 
@@ -3211,7 +3211,7 @@ func Test_TODO_OptionalChildSemicolon(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_ParensInBareIdFail(t *testing.T) {
+func TestSpec_ParensInBareIdFail(t *testing.T) {
 	input := `foo123(bar)foo weeee
 `
 
@@ -3219,7 +3219,7 @@ func Test_TODO_ParensInBareIdFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_ParseAllArgTypes(t *testing.T) {
+func TestSpec_ParseAllArgTypes(t *testing.T) {
 	input := `node 1 1.0 1.0e10 1.0e-10 0x01 0o07 0b10 arg "arg" #"arg\"# #true #false #null
 `
 
@@ -3461,7 +3461,7 @@ func Test_PropNullType(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_PropRawStringType(t *testing.T) {
+func TestSpec_PropRawStringType(t *testing.T) {
 	input := `node key=(type)#"str"#
 `
 
@@ -3527,7 +3527,7 @@ func Test_PropTrueType(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_PropType(t *testing.T) {
+func TestSpec_PropType(t *testing.T) {
 	input := `node key=(type)#true
 `
 
@@ -3589,7 +3589,7 @@ func Test_QuestionMarkBeforeNumber(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_QuoteInBareIdFail(t *testing.T) {
+func TestSpec_QuoteInBareIdFail(t *testing.T) {
 	input := `foo123"bar weeee
 `
 
@@ -3597,7 +3597,7 @@ func Test_TODO_QuoteInBareIdFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_QuotedArgType(t *testing.T) {
+func TestSpec_QuotedArgType(t *testing.T) {
 	input := `node ("type/")10`
 
 	doc, err := New().Parse(input)
@@ -3633,7 +3633,7 @@ func Test_QuotedNodeName(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_QuotedNodeType(t *testing.T) {
+func TestSpec_QuotedNodeType(t *testing.T) {
 	input := `("type/")node
 `
 
@@ -3671,7 +3671,7 @@ func Test_QuotedNumeric(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_QuotedPropName(t *testing.T) {
+func TestSpec_QuotedPropName(t *testing.T) {
 	input := `node "0prop"=val
 `
 
@@ -3693,7 +3693,7 @@ func Test_TODO_QuotedPropName(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_QuotedPropType(t *testing.T) {
+func TestSpec_QuotedPropType(t *testing.T) {
 	input := `node key=("type/")#true
 `
 
@@ -3733,7 +3733,7 @@ func Test_RNode(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawArgType(t *testing.T) {
+func TestSpec_RawArgType(t *testing.T) {
 	input := `node (type)#true
 `
 
@@ -3751,7 +3751,7 @@ func Test_TODO_RawArgType(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawNodeName(t *testing.T) {
+func TestSpec_RawNodeName(t *testing.T) {
 	input := `#"\node"#
 `
 
@@ -3771,7 +3771,7 @@ func Test_TODO_RawNodeName(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawNodeType(t *testing.T) {
+func TestSpec_RawNodeType(t *testing.T) {
 	input := `(type)node`
 
 	doc, err := New().Parse(input)
@@ -3787,7 +3787,7 @@ func Test_TODO_RawNodeType(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawPropType(t *testing.T) {
+func TestSpec_RawPropType(t *testing.T) {
 	input := `node key=(type)#true
 `
 
@@ -3805,7 +3805,7 @@ func Test_TODO_RawPropType(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawStringArg(t *testing.T) {
+func TestSpec_RawStringArg(t *testing.T) {
 	input := `node_1 #""arg\n"and #stuff"#
 node_2 ##"#"arg\n"#and #stuff"##
 `
@@ -3836,7 +3836,7 @@ node_2 ##"#"arg\n"#and #stuff"##
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawStringBackslash(t *testing.T) {
+func TestSpec_RawStringBackslash(t *testing.T) {
 	input := `node #"\n"#
 `
 
@@ -3847,7 +3847,7 @@ func Test_TODO_RawStringBackslash(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawStringHashNoEsc(t *testing.T) {
+func TestSpec_RawStringHashNoEsc(t *testing.T) {
 	input := `node #"#"#
 `
 
@@ -3858,7 +3858,7 @@ func Test_TODO_RawStringHashNoEsc(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawStringJustBackslash(t *testing.T) {
+func TestSpec_RawStringJustBackslash(t *testing.T) {
 	input := `node #"\"#
 `
 
@@ -3869,7 +3869,7 @@ func Test_TODO_RawStringJustBackslash(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawStringJustQuoteFail(t *testing.T) {
+func TestSpec_RawStringJustQuoteFail(t *testing.T) {
 	input := `// This fails because ` + "`" + `"""` + "`" + ` MUST be followed by a newline.
 node #"""#
 `
@@ -3879,7 +3879,7 @@ node #"""#
 	assert.Error(t, err)
 }
 
-func Test_TODO_RawStringMultipleHash(t *testing.T) {
+func TestSpec_RawStringMultipleHash(t *testing.T) {
 	input := `node ###""#"##"###
 `
 
@@ -3890,7 +3890,7 @@ func Test_TODO_RawStringMultipleHash(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawStringNewline(t *testing.T) {
+func TestSpec_RawStringNewline(t *testing.T) {
 	input := `node #"""
 hello
 world
@@ -3904,7 +3904,7 @@ world
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawStringProp(t *testing.T) {
+func TestSpec_RawStringProp(t *testing.T) {
 	input := `node_1 prop=#""arg#"\n"#
 node_2 prop=##"#"arg#"#\n"##
 `
@@ -3935,7 +3935,7 @@ node_2 prop=##"#"arg#"#\n"##
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_RawStringQuote(t *testing.T) {
+func TestSpec_RawStringQuote(t *testing.T) {
 	input := `node #"a"b"#
 `
 
@@ -4059,7 +4059,7 @@ func Test_SciNotationSmall(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SemicolonAfterChild(t *testing.T) {
+func TestSpec_SemicolonAfterChild(t *testing.T) {
 	input := `node {
      childnode
 };
@@ -4079,7 +4079,7 @@ func Test_TODO_SemicolonAfterChild(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SemicolonInChild(t *testing.T) {
+func TestSpec_SemicolonInChild(t *testing.T) {
 	input := `node1 {
       node2;
 }`
@@ -4098,7 +4098,7 @@ func Test_TODO_SemicolonInChild(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SemicolonMissingAfterChildrenFail(t *testing.T) {
+func TestSpec_SemicolonMissingAfterChildrenFail(t *testing.T) {
 	input := `foo123{bar}foo weeee
 `
 
@@ -4219,7 +4219,7 @@ func Test_SingleProp(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashInBareIdFail(t *testing.T) {
+func TestSpec_SlashInBareIdFail(t *testing.T) {
 	input := `foo123/bar weeee
 `
 
@@ -4227,7 +4227,7 @@ func Test_TODO_SlashInBareIdFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashAfterArgTypeFail(t *testing.T) {
+func TestSpec_SlashdashAfterArgTypeFail(t *testing.T) {
 	input := `node (ty)/-arg1 arg2
 `
 
@@ -4236,7 +4236,7 @@ func Test_TODO_SlashdashAfterArgTypeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashAfterNodeTypeFail(t *testing.T) {
+func TestSpec_SlashdashAfterNodeTypeFail(t *testing.T) {
 	input := `(ty)/-node
 other-node
 `
@@ -4246,7 +4246,7 @@ other-node
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashAfterPropKeyFail(t *testing.T) {
+func TestSpec_SlashdashAfterPropKeyFail(t *testing.T) {
 	input := `node key /- = value
 `
 
@@ -4255,7 +4255,7 @@ func Test_TODO_SlashdashAfterPropKeyFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashAfterPropValTypeFail(t *testing.T) {
+func TestSpec_SlashdashAfterPropValTypeFail(t *testing.T) {
 	input := `node key=(ty)/-val other-arg
 `
 
@@ -4264,7 +4264,7 @@ func Test_TODO_SlashdashAfterPropValTypeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashAfterTypeFail(t *testing.T) {
+func TestSpec_SlashdashAfterTypeFail(t *testing.T) {
 	input := `node (type) /- arg1 arg2
 `
 
@@ -4273,7 +4273,7 @@ func Test_TODO_SlashdashAfterTypeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashArgAfterNewlineEsc(t *testing.T) {
+func TestSpec_SlashdashArgAfterNewlineEsc(t *testing.T) {
 	input := `node \
     /- arg arg2
 `
@@ -4292,7 +4292,7 @@ func Test_TODO_SlashdashArgAfterNewlineEsc(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashArgBeforeNewlineEsc(t *testing.T) {
+func TestSpec_SlashdashArgBeforeNewlineEsc(t *testing.T) {
 	input := `node /-    \
     arg
 `
@@ -4309,7 +4309,7 @@ func Test_TODO_SlashdashArgBeforeNewlineEsc(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashBeforeChildrenEndFail(t *testing.T) {
+func TestSpec_SlashdashBeforeChildrenEndFail(t *testing.T) {
 	input := `node {
     child1
     /-
@@ -4321,7 +4321,7 @@ func Test_TODO_SlashdashBeforeChildrenEndFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashBeforeEofFail(t *testing.T) {
+func TestSpec_SlashdashBeforeEofFail(t *testing.T) {
 	input := `node foo /-
 `
 
@@ -4330,7 +4330,7 @@ func Test_TODO_SlashdashBeforeEofFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashBeforePropValueFail(t *testing.T) {
+func TestSpec_SlashdashBeforePropValueFail(t *testing.T) {
 	input := `node key = /-val etc
 `
 
@@ -4350,7 +4350,7 @@ func Test_TODO_SlashdashBeforePropValueFail(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashBeforeSemicolonFail(t *testing.T) {
+func TestSpec_SlashdashBeforeSemicolonFail(t *testing.T) {
 	input := `node foo /-;
 `
 
@@ -4359,7 +4359,7 @@ func Test_TODO_SlashdashBeforeSemicolonFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashBetweenChildBlocksFail(t *testing.T) {
+func TestSpec_SlashdashBetweenChildBlocksFail(t *testing.T) {
 	input := `node { one } /- { two } { three }
 `
 
@@ -4368,7 +4368,7 @@ func Test_TODO_SlashdashBetweenChildBlocksFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashChild(t *testing.T) {
+func TestSpec_SlashdashChild(t *testing.T) {
 	input := `node /- {
     node2
 }
@@ -4386,7 +4386,7 @@ func Test_TODO_SlashdashChild(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashChildBlockBeforeEntryErrFail(t *testing.T) {
+func TestSpec_SlashdashChildBlockBeforeEntryErrFail(t *testing.T) {
 	input := `node /-{
     child
 } foo {
@@ -4398,7 +4398,7 @@ func Test_TODO_SlashdashChildBlockBeforeEntryErrFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashEmptyChild(t *testing.T) {
+func TestSpec_SlashdashEmptyChild(t *testing.T) {
 	input := `node /- {
 }
 `
@@ -4415,7 +4415,7 @@ func Test_TODO_SlashdashEmptyChild(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashEsclineBeforeArgType(t *testing.T) {
+func TestSpec_SlashdashEsclineBeforeArgType(t *testing.T) {
 	input := `node /-\
 (ty)arg1 arg2
 `
@@ -4434,7 +4434,7 @@ func Test_TODO_SlashdashEsclineBeforeArgType(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashEsclineBeforeChildren(t *testing.T) {
+func TestSpec_SlashdashEsclineBeforeChildren(t *testing.T) {
 	input := `node arg1 /-\
 {
 }
@@ -4454,7 +4454,7 @@ func Test_TODO_SlashdashEsclineBeforeChildren(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashEsclineBeforeNode(t *testing.T) {
+func TestSpec_SlashdashEsclineBeforeNode(t *testing.T) {
 	input := `/-\
 node1
 node2
@@ -4472,7 +4472,7 @@ node2
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashFalseNode(t *testing.T) {
+func TestSpec_SlashdashFalseNode(t *testing.T) {
 	input := `node foo /-
 not-a-node bar
 `
@@ -4492,7 +4492,7 @@ not-a-node bar
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashFullNode(t *testing.T) {
+func TestSpec_SlashdashFullNode(t *testing.T) {
 	input := `/- node 1.0 "a" b="""
 b
 """
@@ -4504,7 +4504,7 @@ b
 	assert.Empty(t, doc.Nodes)
 }
 
-func Test_TODO_SlashdashInSlashdash(t *testing.T) {
+func TestSpec_SlashdashInSlashdash(t *testing.T) {
 	input := `/- node1 /- 1.0
 node2`
 
@@ -4520,7 +4520,7 @@ node2`
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashInsideArgTypeFail(t *testing.T) {
+func TestSpec_SlashdashInsideArgTypeFail(t *testing.T) {
 	input := `node (/-bad)nope
 `
 
@@ -4529,7 +4529,7 @@ func Test_TODO_SlashdashInsideArgTypeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashInsideNodeTypeFail(t *testing.T) {
+func TestSpec_SlashdashInsideNodeTypeFail(t *testing.T) {
 	input := `(/-ty)node
 `
 
@@ -4538,7 +4538,7 @@ func Test_TODO_SlashdashInsideNodeTypeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SlashdashMultiLineCommentEntry(t *testing.T) {
+func TestSpec_SlashdashMultiLineCommentEntry(t *testing.T) {
 	input := `node 1 /- /*
 multi
 line
@@ -4562,7 +4562,7 @@ here
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashMultiLineCommentInline(t *testing.T) {
+func TestSpec_SlashdashMultiLineCommentInline(t *testing.T) {
 	input := `node 1 /-/*two*/2 3
 `
 
@@ -4581,7 +4581,7 @@ func Test_TODO_SlashdashMultiLineCommentInline(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashMultipleChildBlocks(t *testing.T) {
+func TestSpec_SlashdashMultipleChildBlocks(t *testing.T) {
 	input := `node foo /-{
     one
 } \
@@ -4610,7 +4610,7 @@ func Test_TODO_SlashdashMultipleChildBlocks(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashNegativeNumber(t *testing.T) {
+func TestSpec_SlashdashNegativeNumber(t *testing.T) {
 	input := `node /--1.0 2.0`
 
 	doc, err := New().Parse(input)
@@ -4627,7 +4627,7 @@ func Test_TODO_SlashdashNegativeNumber(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashNewlineBeforeChildren(t *testing.T) {
+func TestSpec_SlashdashNewlineBeforeChildren(t *testing.T) {
 	input := `node 1 2 /-
 {
     child
@@ -4649,7 +4649,7 @@ func Test_TODO_SlashdashNewlineBeforeChildren(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashNewlineBeforeEntry(t *testing.T) {
+func TestSpec_SlashdashNewlineBeforeEntry(t *testing.T) {
 	input := `node 1 /-
 2 3
 `
@@ -4669,7 +4669,7 @@ func Test_TODO_SlashdashNewlineBeforeEntry(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashNewlineBeforeNode(t *testing.T) {
+func TestSpec_SlashdashNewlineBeforeNode(t *testing.T) {
 	input := `/-
 node 1 2 3
 `
@@ -4680,7 +4680,7 @@ node 1 2 3
 	assert.Empty(t, doc.Nodes)
 }
 
-func Test_TODO_SlashdashNodeInChild(t *testing.T) {
+func TestSpec_SlashdashNodeInChild(t *testing.T) {
 	input := `node1 {
     /- node2
 }`
@@ -4697,7 +4697,7 @@ func Test_TODO_SlashdashNodeInChild(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashNodeWithChild(t *testing.T) {
+func TestSpec_SlashdashNodeWithChild(t *testing.T) {
 	input := `/- node {
    node2
 }`
@@ -4708,7 +4708,7 @@ func Test_TODO_SlashdashNodeWithChild(t *testing.T) {
 	assert.Empty(t, doc.Nodes)
 }
 
-func Test_TODO_SlashdashOnlyNode(t *testing.T) {
+func TestSpec_SlashdashOnlyNode(t *testing.T) {
 	input := `/-node
 `
 
@@ -4718,7 +4718,7 @@ func Test_TODO_SlashdashOnlyNode(t *testing.T) {
 	assert.Empty(t, doc.Nodes)
 }
 
-func Test_TODO_SlashdashOnlyNodeWithSpace(t *testing.T) {
+func TestSpec_SlashdashOnlyNodeWithSpace(t *testing.T) {
 	input := `/- node`
 
 	doc, err := New().Parse(input)
@@ -4727,7 +4727,7 @@ func Test_TODO_SlashdashOnlyNodeWithSpace(t *testing.T) {
 	assert.Empty(t, doc.Nodes)
 }
 
-func Test_TODO_SlashdashProp(t *testing.T) {
+func TestSpec_SlashdashProp(t *testing.T) {
 	input := `node /- key=value arg
 `
 
@@ -4745,7 +4745,7 @@ func Test_TODO_SlashdashProp(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashRawPropKey(t *testing.T) {
+func TestSpec_SlashdashRawPropKey(t *testing.T) {
 	input := `node /- key=value
 `
 
@@ -4761,7 +4761,7 @@ func Test_TODO_SlashdashRawPropKey(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashRepeatedProp(t *testing.T) {
+func TestSpec_SlashdashRepeatedProp(t *testing.T) {
 	input := `node arg=correct /- arg=wrong
 `
 
@@ -4779,7 +4779,7 @@ func Test_TODO_SlashdashRepeatedProp(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashSingleLineCommentEntry(t *testing.T) {
+func TestSpec_SlashdashSingleLineCommentEntry(t *testing.T) {
 	input := `node 1 /- // stuff
 2 3
 `
@@ -4799,7 +4799,7 @@ func Test_TODO_SlashdashSingleLineCommentEntry(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SlashdashSingleLineCommentNode(t *testing.T) {
+func TestSpec_SlashdashSingleLineCommentNode(t *testing.T) {
 	input := `/- // this is a comment
 node1
 node2
@@ -4817,7 +4817,7 @@ node2
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SpaceAfterArgType(t *testing.T) {
+func TestSpec_SpaceAfterArgType(t *testing.T) {
 	input := `node (type) 10
 `
 
@@ -4825,7 +4825,7 @@ func Test_TODO_SpaceAfterArgType(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SpaceAfterNodeType(t *testing.T) {
+func TestSpec_SpaceAfterNodeType(t *testing.T) {
 	input := `(type) node
 `
 
@@ -4833,7 +4833,7 @@ func Test_TODO_SpaceAfterNodeType(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SpaceAfterPropType(t *testing.T) {
+func TestSpec_SpaceAfterPropType(t *testing.T) {
 	input := `node key=(type) #false
 `
 
@@ -4841,7 +4841,7 @@ func Test_TODO_SpaceAfterPropType(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SpaceAroundPropMarker(t *testing.T) {
+func TestSpec_SpaceAroundPropMarker(t *testing.T) {
 	input := `node foo = bar
 `
 
@@ -4859,7 +4859,7 @@ func Test_TODO_SpaceAroundPropMarker(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_SpaceInArgType(t *testing.T) {
+func TestSpec_SpaceInArgType(t *testing.T) {
 	input := `node (type )#false
 `
 
@@ -4867,7 +4867,7 @@ func Test_TODO_SpaceInArgType(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SpaceInNodeType(t *testing.T) {
+func TestSpec_SpaceInNodeType(t *testing.T) {
 	input := `( type)node
 `
 
@@ -4875,7 +4875,7 @@ func Test_TODO_SpaceInNodeType(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SpaceInPropType(t *testing.T) {
+func TestSpec_SpaceInPropType(t *testing.T) {
 	input := `node key=(type )#false
 `
 
@@ -4883,7 +4883,7 @@ func Test_TODO_SpaceInPropType(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_SquareBracketInBareIdFail(t *testing.T) {
+func TestSpec_SquareBracketInBareIdFail(t *testing.T) {
 	input := `foo123[bar]foo weeee
 `
 
@@ -4912,7 +4912,7 @@ func Test_StringArg(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_StringEscapedLiteralWhitespace(t *testing.T) {
+func TestSpec_StringEscapedLiteralWhitespace(t *testing.T) {
 	input := `node "Hello \
 World \          Stuff"
 `
@@ -4945,7 +4945,7 @@ func Test_StringProp(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_TabSpace(t *testing.T) {
+func TestSpec_TabSpace(t *testing.T) {
 	input := `node
 `
 
@@ -4961,7 +4961,7 @@ func Test_TODO_TabSpace(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_TrailingCrlf(t *testing.T) {
+func TestSpec_TrailingCrlf(t *testing.T) {
 	input := `node
 `
 
@@ -4977,7 +4977,7 @@ func Test_TODO_TrailingCrlf(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_TrailingUnderscoreHex(t *testing.T) {
+func TestSpec_TrailingUnderscoreHex(t *testing.T) {
 	input := `node 0x123abc_`
 
 	doc, err := New().Parse(input)
@@ -4987,7 +4987,7 @@ func Test_TODO_TrailingUnderscoreHex(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_TrailingUnderscoreOctal(t *testing.T) {
+func TestSpec_TrailingUnderscoreOctal(t *testing.T) {
 	input := `node 0o123_
 `
 
@@ -5040,7 +5040,7 @@ func Test_TruePrefixInPropKey(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_TruePropKeyFail(t *testing.T) {
+func TestSpec_TruePropKeyFail(t *testing.T) {
 	input := `node true=1
 `
 
@@ -5075,7 +5075,7 @@ node2
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_TypeBeforePropKeyFail(t *testing.T) {
+func TestSpec_TypeBeforePropKeyFail(t *testing.T) {
 	input := `node (type)key=10
 `
 
@@ -5083,7 +5083,7 @@ func Test_TODO_TypeBeforePropKeyFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnbalancedRawHashesFail(t *testing.T) {
+func TestSpec_UnbalancedRawHashesFail(t *testing.T) {
 	input := `node ##"foo"#
 `
 
@@ -5092,21 +5092,21 @@ func Test_TODO_UnbalancedRawHashesFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnderscoreAtStartOfFractionFail(t *testing.T) {
+func TestSpec_UnderscoreAtStartOfFractionFail(t *testing.T) {
 	input := `node 1._7`
 
 	_, err := New().Parse(input)
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnderscoreAtStartOfHexFail(t *testing.T) {
+func TestSpec_UnderscoreAtStartOfHexFail(t *testing.T) {
 	input := `node 0x_10`
 
 	_, err := New().Parse(input)
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnderscoreBeforeNumber(t *testing.T) {
+func TestSpec_UnderscoreBeforeNumber(t *testing.T) {
 	input := `node _15
 `
 
@@ -5117,7 +5117,7 @@ func Test_TODO_UnderscoreBeforeNumber(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_UnderscoreInExponent(t *testing.T) {
+func TestSpec_UnderscoreInExponent(t *testing.T) {
 	input := `node 1.0e-10_0
 `
 
@@ -5128,7 +5128,7 @@ func Test_TODO_UnderscoreInExponent(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_UnderscoreInFloat(t *testing.T) {
+func TestSpec_UnderscoreInFloat(t *testing.T) {
 	input := `node 1_1.0
 `
 
@@ -5139,7 +5139,7 @@ func Test_TODO_UnderscoreInFloat(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_UnderscoreInFraction(t *testing.T) {
+func TestSpec_UnderscoreInFraction(t *testing.T) {
 	input := `node 1.0_2`
 
 	doc, err := New().Parse(input)
@@ -5149,7 +5149,7 @@ func Test_TODO_UnderscoreInFraction(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_UnderscoreInInt(t *testing.T) {
+func TestSpec_UnderscoreInInt(t *testing.T) {
 	input := `node 1_0
 `
 
@@ -5160,7 +5160,7 @@ func Test_TODO_UnderscoreInInt(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_UnderscoreInOctal(t *testing.T) {
+func TestSpec_UnderscoreInOctal(t *testing.T) {
 	input := `node 0o012_3456_7`
 
 	doc, err := New().Parse(input)
@@ -5170,7 +5170,7 @@ func Test_TODO_UnderscoreInOctal(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_UnicodeDeleteFail(t *testing.T) {
+func TestSpec_UnicodeDeleteFail(t *testing.T) {
 	input := `// 0x007F (Delete)
 node1 arg
 `
@@ -5179,7 +5179,7 @@ node1 arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeEscapedAboveMaxFail(t *testing.T) {
+func TestSpec_UnicodeEscapedAboveMaxFail(t *testing.T) {
 	input := `no "Higher than max Unicode Scalar Value \u{10FFFF} \u{11FFFF}"
 `
 
@@ -5187,7 +5187,7 @@ func Test_TODO_UnicodeEscapedAboveMaxFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeEscapedH1Fail(t *testing.T) {
+func TestSpec_UnicodeEscapedH1Fail(t *testing.T) {
 	input := `no "Surrogates high\u{D800}"
 `
 
@@ -5195,7 +5195,7 @@ func Test_TODO_UnicodeEscapedH1Fail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeEscapedH2Fail(t *testing.T) {
+func TestSpec_UnicodeEscapedH2Fail(t *testing.T) {
 	input := `no "Surrogates high\u{D911}"
 `
 
@@ -5203,7 +5203,7 @@ func Test_TODO_UnicodeEscapedH2Fail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeEscapedH3Fail(t *testing.T) {
+func TestSpec_UnicodeEscapedH3Fail(t *testing.T) {
 	input := `no "Surrogates high\u{DABB}"
 `
 
@@ -5211,7 +5211,7 @@ func Test_TODO_UnicodeEscapedH3Fail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeEscapedH4Fail(t *testing.T) {
+func TestSpec_UnicodeEscapedH4Fail(t *testing.T) {
 	input := `no "Surrogates high\u{DBFF}"
 `
 
@@ -5219,7 +5219,7 @@ func Test_TODO_UnicodeEscapedH4Fail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeEscapedL1Fail(t *testing.T) {
+func TestSpec_UnicodeEscapedL1Fail(t *testing.T) {
 	input := `no "Surrogates low\u{DC00}"
 `
 
@@ -5227,7 +5227,7 @@ func Test_TODO_UnicodeEscapedL1Fail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeEscapedL2Fail(t *testing.T) {
+func TestSpec_UnicodeEscapedL2Fail(t *testing.T) {
 	input := `no "Surrogates low\u{DEAD}"
 `
 
@@ -5235,7 +5235,7 @@ func Test_TODO_UnicodeEscapedL2Fail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeEscapedL3Fail(t *testing.T) {
+func TestSpec_UnicodeEscapedL3Fail(t *testing.T) {
 	input := `eno "Surrogates low\u{DFFF}"
 `
 
@@ -5243,7 +5243,7 @@ func Test_TODO_UnicodeEscapedL3Fail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeEscapedTooLongLead0Fail(t *testing.T) {
+func TestSpec_UnicodeEscapedTooLongLead0Fail(t *testing.T) {
 	input := `no "Even with leading 0s Unicode Scalar Value escapes must ≤6: \u{0012345}"
 `
 
@@ -5251,7 +5251,7 @@ func Test_TODO_UnicodeEscapedTooLongLead0Fail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeFsiFail(t *testing.T) {
+func TestSpec_UnicodeFsiFail(t *testing.T) {
 	input := `// 0x2068
 node1 ⁨arg
 `
@@ -5260,7 +5260,7 @@ node1 ⁨arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeLreFail(t *testing.T) {
+func TestSpec_UnicodeLreFail(t *testing.T) {
 	input := `// 0x202A
 node1 ‪arg
 `
@@ -5269,7 +5269,7 @@ node1 ‪arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeLriFail(t *testing.T) {
+func TestSpec_UnicodeLriFail(t *testing.T) {
 	input := `// 0x2066
 node1⁦arg
 `
@@ -5278,7 +5278,7 @@ node1⁦arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeLrmFail(t *testing.T) {
+func TestSpec_UnicodeLrmFail(t *testing.T) {
 	input := `// 0x200E
 node ‎arg
 `
@@ -5287,7 +5287,7 @@ node ‎arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeLroFail(t *testing.T) {
+func TestSpec_UnicodeLroFail(t *testing.T) {
 	input := `// 0x202D
 node ‭arg
 `
@@ -5296,7 +5296,7 @@ node ‭arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodePdfFail(t *testing.T) {
+func TestSpec_UnicodePdfFail(t *testing.T) {
 	input := `// 0x202C
 node ‬arg
 `
@@ -5305,7 +5305,7 @@ node ‬arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodePdiFail(t *testing.T) {
+func TestSpec_UnicodePdiFail(t *testing.T) {
 	input := `// 0x2069
 node ⁩arg
 `
@@ -5314,7 +5314,7 @@ node ⁩arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeRleFail(t *testing.T) {
+func TestSpec_UnicodeRleFail(t *testing.T) {
 	input := `// 0x202B
 node1 ‫arg
 `
@@ -5323,7 +5323,7 @@ node1 ‫arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeRliFail(t *testing.T) {
+func TestSpec_UnicodeRliFail(t *testing.T) {
 	input := `// 0x2067
 node1 ⁧arg
 `
@@ -5332,7 +5332,7 @@ node1 ⁧arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeRlmFail(t *testing.T) {
+func TestSpec_UnicodeRlmFail(t *testing.T) {
 	input := `// 0x200F
 node ‏arg
 `
@@ -5341,7 +5341,7 @@ node ‏arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeRloFail(t *testing.T) {
+func TestSpec_UnicodeRloFail(t *testing.T) {
 	input := `// 0x202E
 node ‮arg
 `
@@ -5350,7 +5350,7 @@ node ‮arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnicodeSilly(t *testing.T) {
+func TestSpec_UnicodeSilly(t *testing.T) {
 	input := `ノード　お名前=ฅ^•ﻌ•^ฅ
 `
 
@@ -5368,7 +5368,7 @@ func Test_TODO_UnicodeSilly(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_UnicodeUnder0x20Fail(t *testing.T) {
+func TestSpec_UnicodeUnder0x20Fail(t *testing.T) {
 	input := `// 0x0019
 node1 arg
 `
@@ -5377,7 +5377,7 @@ node1 arg
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnterminatedEmptyNodeFail(t *testing.T) {
+func TestSpec_UnterminatedEmptyNodeFail(t *testing.T) {
 	input := `node {
 `
 
@@ -5385,7 +5385,7 @@ func Test_TODO_UnterminatedEmptyNodeFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_UnusualBareIdCharsInQuotedId(t *testing.T) {
+func TestSpec_UnusualBareIdCharsInQuotedId(t *testing.T) {
 	input := `"foo123~!@$%^&*.:'|?+<>,` + "`" + `-_" weeee
 `
 
@@ -5407,7 +5407,7 @@ func Test_TODO_UnusualBareIdCharsInQuotedId(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_UnusualCharsInBareId(t *testing.T) {
+func TestSpec_UnusualCharsInBareId(t *testing.T) {
 	input := `foo123~!@$%^&*.:'|?+<>,` + "`" + `-_ weeee
 `
 
@@ -5429,7 +5429,7 @@ func Test_TODO_UnusualCharsInBareId(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_VerticalTabWhitespace(t *testing.T) {
+func TestSpec_VerticalTabWhitespace(t *testing.T) {
 	input := `node argnode2 arg2
 `
 
@@ -5449,7 +5449,7 @@ func Test_TODO_VerticalTabWhitespace(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_ZeroFloat(t *testing.T) {
+func TestSpec_ZeroFloat(t *testing.T) {
 	input := `node 0.0
 `
 
@@ -5482,7 +5482,7 @@ func Test_ZeroInt(t *testing.T) {
 	assert.Equal(t, want, doc)
 }
 
-func Test_TODO_ZeroSpaceBeforeFirstArgFail(t *testing.T) {
+func TestSpec_ZeroSpaceBeforeFirstArgFail(t *testing.T) {
 	input := `node"string"
 `
 
@@ -5490,7 +5490,7 @@ func Test_TODO_ZeroSpaceBeforeFirstArgFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_ZeroSpaceBeforePropFail(t *testing.T) {
+func TestSpec_ZeroSpaceBeforePropFail(t *testing.T) {
 	input := `node foo="value"bar=5
 `
 
@@ -5498,7 +5498,7 @@ func Test_TODO_ZeroSpaceBeforePropFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_ZeroSpaceBeforeSecondArgFail(t *testing.T) {
+func TestSpec_ZeroSpaceBeforeSecondArgFail(t *testing.T) {
 	input := `node "string"1
 `
 
@@ -5506,7 +5506,7 @@ func Test_TODO_ZeroSpaceBeforeSecondArgFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_ZeroSpaceBeforeSlashdashArg(t *testing.T) {
+func TestSpec_ZeroSpaceBeforeSlashdashArg(t *testing.T) {
 	input := `node "string"/-1
 `
 
@@ -5515,7 +5515,7 @@ func Test_TODO_ZeroSpaceBeforeSlashdashArg(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_TODO_ZeroSpaceBeforeSlashdashChildren(t *testing.T) {
+func TestSpec_ZeroSpaceBeforeSlashdashChildren(t *testing.T) {
 	input := `node "string"/-{}
 node "string" {}/-{}
 `
@@ -5525,7 +5525,7 @@ node "string" {}/-{}
 	assert.Error(t, err)
 }
 
-func Test_TODO_ZeroSpaceBeforeSlashdashProp(t *testing.T) {
+func TestSpec_ZeroSpaceBeforeSlashdashProp(t *testing.T) {
 	input := `node "string"/-foo=1
 `
 

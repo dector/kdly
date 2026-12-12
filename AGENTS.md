@@ -55,9 +55,9 @@ This repository is a Go implementation of a KDL v2 parser and serializer.
 
 ## Test Suite Reality (Important for Agents)
 
-- `go test ./...` currently fails in `pkg/parser` due many spec/TODO tests in `parser_todo_test.go`.
+- `go test ./...` currently passes. The parser conformance tests live in `parser_spec_test.go`.
 - `pkg/serializer` tests currently pass.
-- Do not assume red `go test ./...` means your change is wrong; inspect failing test names.
+- If `go test ./...` is red, inspect failing test names before assuming your change caused all failures.
 - For incremental work, run targeted tests with `-run` for affected behavior.
 - When reporting results, clearly separate pre-existing failures from new failures.
 
