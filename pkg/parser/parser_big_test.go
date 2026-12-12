@@ -18,7 +18,7 @@ func TestParseServerConfig(t *testing.T) {
   }
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -88,7 +88,7 @@ func TestParseDatabaseConfig(t *testing.T) {
   }
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -165,7 +165,7 @@ func TestParsePackageWithDependencies(t *testing.T) {
   }
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -256,7 +256,7 @@ pipeline {
     enabled=#true
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -342,7 +342,7 @@ func TestParseLoggingConfig(t *testing.T) {
   }
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -435,7 +435,7 @@ func TestParseMetricsWithMultipleArguments(t *testing.T) {
   histogram http_duration 0.005 0.01 0.025
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{

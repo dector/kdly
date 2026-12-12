@@ -12,10 +12,11 @@ func newNode(name, typeAnnotation string) Node {
 	}
 }
 
-func (p *Parser) parseAndAttachChildren(node *Node) error {
+func (p *Parser) parseAndAttachChildren(node *Node, span *nodeSpan) error {
+	span.open = p.pos
 	p.advance() // skip '{'
 
-	children, err := p.parseChildren()
+	children, err := p.parseChildren(span)
 	if err != nil {
 		return err
 	}
@@ -28,6 +29,7 @@ func (p *Parser) parseIdentifierArgumentOrProperty(node *Node, allowCommentsAfte
 	savedPos := p.pos
 	savedLine := p.line
 	savedCol := p.col
+	savedComments := len(p.comments)
 
 	identifier := p.parseIdentifier()
 
@@ -63,6 +65,7 @@ func (p *Parser) parseIdentifierArgumentOrProperty(node *Node, allowCommentsAfte
 	p.pos = savedPos
 	p.line = savedLine
 	p.col = savedCol
+	p.comments = p.comments[:savedComments]
 
 	strValue := p.parseIdentifier()
 	if isSpecialFloatIdentifier(strValue) {
@@ -78,6 +81,7 @@ func (p *Parser) parseQuotedStringArgumentOrProperty(node *Node, allowCommentsAf
 	savedPos := p.pos
 	savedLine := p.line
 	savedCol := p.col
+	savedComments := len(p.comments)
 
 	identifier := p.parseQuotedString()
 
@@ -109,6 +113,7 @@ func (p *Parser) parseQuotedStringArgumentOrProperty(node *Node, allowCommentsAf
 	p.pos = savedPos
 	p.line = savedLine
 	p.col = savedCol
+	p.comments = p.comments[:savedComments]
 
 	strValue := p.parseQuotedString()
 	node.Arguments = append(node.Arguments, Value{
@@ -137,6 +142,10 @@ func (p *Parser) isSlashdash() bool {
 // skipSlashdashValue skips a single argument or property value commented with slashdash (/-)
 // This can also skip children blocks
 func (p *Parser) skipSlashdashValue() bool {
+	// Comments inside disabled syntax are retained only in the original source.
+	savedComments := len(p.comments)
+	defer func() { p.comments = p.comments[:savedComments] }()
+
 	// Skip the /- prefix
 	p.advance() // skip /
 	p.advance() // skip -
@@ -156,6 +165,7 @@ func (p *Parser) skipSlashdashValue() bool {
 	if isIdentifierStart(ch) && ch != '(' && ch != '"' && ch != '#' {
 		// Could be a property or just a bare identifier argument
 		_ = p.parseIdentifier()
+		endPos, endLine, endCol := p.pos, p.line, p.col
 		p.skipInlineWhitespaceAndComments()
 
 		if !p.isEOF() && p.peek() == '=' {
@@ -164,8 +174,10 @@ func (p *Parser) skipSlashdashValue() bool {
 			p.skipInlineWhitespaceAndComments()
 			// Skip the property value
 			p.parseValueWithOptionalTypeAnnotation()
+		} else {
+			// Whitespace and comments after a bare argument belong to the enclosing node.
+			p.pos, p.line, p.col = endPos, endLine, endCol
 		}
-		// Otherwise, it was just an argument (already consumed)
 	} else {
 		// Parse as a regular argument value (handles type annotations, strings, numbers, etc.)
 		p.parseValueWithOptionalTypeAnnotation()
@@ -176,6 +188,10 @@ func (p *Parser) skipSlashdashValue() bool {
 
 // skipSlashdashNode skips a node that's commented out with slashdash (/-)
 func (p *Parser) skipSlashdashNode() {
+	// Comments inside disabled syntax are retained only in the original source.
+	savedComments := len(p.comments)
+	defer func() { p.comments = p.comments[:savedComments] }()
+
 	// Skip the /- prefix
 	p.advance() // skip /
 	p.advance() // skip -
@@ -297,7 +313,7 @@ func (p *Parser) skipChildrenBlock() {
 // parseChildren parses a block of child nodes enclosed in {}
 // Assumes the opening { has already been consumed
 // Returns when the closing } is encountered
-func (p *Parser) parseChildren() ([]Node, error) {
+func (p *Parser) parseChildren(parent *nodeSpan) ([]Node, error) {
 	children := make([]Node, 0)
 
 	for {
@@ -309,6 +325,7 @@ func (p *Parser) parseChildren() ([]Node, error) {
 		}
 
 		if p.peek() == '}' {
+			parent.close = p.pos
 			p.advance() // consume '}'
 			return children, nil
 		}
@@ -320,6 +337,7 @@ func (p *Parser) parseChildren() ([]Node, error) {
 		}
 
 		// Parse a child node
+		span := nodeSpan{start: p.pos}
 		var childNode Node
 
 		// Check for optional type annotation before node name
@@ -354,7 +372,9 @@ func (p *Parser) parseChildren() ([]Node, error) {
 		// Parse node body (arguments, properties, children)
 		for {
 			// Skip only spaces and tabs, not newlines (newlines terminate nodes)
+			span.end = p.pos
 			p.skipInlineWhitespaceAndComments()
+			span.limit = p.pos
 
 			if p.isEOF() || p.peek() == '}' {
 				// End of this child node
@@ -371,9 +391,10 @@ func (p *Parser) parseChildren() ([]Node, error) {
 
 			// Check for children block
 			if ch == '{' {
-				if err := p.parseAndAttachChildren(&childNode); err != nil {
+				if err := p.parseAndAttachChildren(&childNode, &span); err != nil {
 					return nil, err
 				}
+				span.end, span.limit = p.pos, p.pos
 				break
 			}
 
@@ -391,5 +412,8 @@ func (p *Parser) parseChildren() ([]Node, error) {
 		}
 
 		children = append(children, childNode)
+		if !p.discardComments {
+			parent.children = append(parent.children, span)
+		}
 	}
 }

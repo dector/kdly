@@ -13,6 +13,22 @@ type Document struct {
 // Node represents a KDL node with name, arguments, properties, and children
 type Node = parser.Node
 
+// Comment is an ordinary KDL comment attached to a node.
+type Comment = parser.Comment
+
+// BlockComment is an unattached comment in a document or child block.
+type BlockComment = parser.BlockComment
+
+// CommentPlacement describes where a node-owned comment appears.
+type CommentPlacement = parser.CommentPlacement
+
+const (
+	CommentLeading  = parser.CommentLeading
+	CommentBody     = parser.CommentBody
+	CommentOpening  = parser.CommentOpening
+	CommentTrailing = parser.CommentTrailing
+)
+
 // Value represents any KDL value (argument or property value)
 type Value = parser.Value
 
@@ -74,6 +90,12 @@ func (p *Parser) WithNoTypeAnnotations() *Parser {
 	return p
 }
 
+// WithNoComments discards comments and original source when parsing.
+func (p *Parser) WithNoComments() *Parser {
+	p.Parser.WithPreserveComments(false)
+	return p
+}
+
 // NodesByName returns all nodes with the given name from the document.
 func (d *Document) NodesByName(name string) []*Node {
 	return d.Document.NodesByName(name)
@@ -85,7 +107,8 @@ func (d *Document) NodeFirstByName(name string) *Node {
 }
 
 // ToKDL converts a parsed KDL Document back to its text representation.
-// This function serializes the document structure into valid KDL v2 format.
+// Untouched parsed documents retain their original text. Edited or constructed
+// documents are serialized with normalized formatting.
 func ToKDL(doc *Document) string {
 	return serializer.ToKDL(doc.Document)
 }

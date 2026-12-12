@@ -13,61 +13,122 @@ func ToKDL(doc *parser.Document) string {
 		return ""
 	}
 
-	var sb strings.Builder
-	for i, node := range doc.Nodes {
-		if i > 0 {
-			sb.WriteString("\n")
-		}
-		sb.WriteString(serializeNode(node, 0))
+	if source, ok := doc.OriginalSource(); ok {
+		return source
 	}
+
+	var sb strings.Builder
+	writeBlock(&sb, doc.Nodes, doc.Comments, 0)
 	return sb.String()
 }
 
-// serializeNode converts a node to its KDL text representation with proper indentation
-func serializeNode(node parser.Node, indent int) string {
-	var sb strings.Builder
-
-	// Add indentation
-	if indent > 0 {
-		sb.WriteString(strings.Repeat("  ", indent))
+func writeBlock(sb *strings.Builder, nodes []parser.Node, comments []parser.BlockComment, indent int) {
+	var bySlot [][]string
+	if len(comments) > 0 {
+		bySlot = make([][]string, len(nodes)+1)
+		for _, c := range comments {
+			slot := max(0, min(c.BeforeNode, len(nodes)))
+			bySlot[slot] = append(bySlot[slot], c.Text)
+		}
 	}
+	prefix := strings.Repeat("  ", indent)
+	for i := 0; i <= len(nodes); i++ {
+		if len(bySlot) > 0 {
+			for j, text := range bySlot[i] {
+				if j > 0 {
+					sb.WriteByte('\n')
+				}
+				sb.WriteString(prefix)
+				sb.WriteString(text)
+			}
+			if i < len(nodes) && len(bySlot[i]) > 0 {
+				sb.WriteString("\n\n")
+			}
+		}
+		if i == len(nodes) {
+			break
+		}
+		writeNode(sb, nodes[i], indent)
+		if i+1 < len(nodes) || (len(bySlot) > 0 && len(bySlot[i+1]) > 0) {
+			sb.WriteByte('\n')
+		}
+	}
+}
 
-	// Add type annotation for node if present
+func writeNode(sb *strings.Builder, node parser.Node, indent int) {
+	prefix := strings.Repeat("  ", indent)
+	for _, c := range node.Comments {
+		if c.Placement == parser.CommentLeading {
+			sb.WriteString(prefix)
+			sb.WriteString(c.Text)
+			sb.WriteByte('\n')
+		}
+	}
+	sb.WriteString(prefix)
+
 	if node.TypeAnnotation != "" {
-		sb.WriteString("(")
+		sb.WriteByte('(')
 		sb.WriteString(node.TypeAnnotation)
-		sb.WriteString(")")
+		sb.WriteByte(')')
 	}
-
-	// Add node name
 	sb.WriteString(formatIdentifier(node.Name))
 
-	// Add arguments
-	for _, arg := range node.Arguments {
-		sb.WriteString(" ")
-		sb.WriteString(serializeValue(arg))
+	hasOpeningComment := false
+	for _, c := range node.Comments {
+		switch c.Placement {
+		case parser.CommentOpening:
+			hasOpeningComment = true
+		case parser.CommentBody:
+			if strings.HasPrefix(c.Text, "//") {
+				sb.WriteString(" \\ ")
+				sb.WriteString(c.Text)
+				sb.WriteByte('\n')
+				sb.WriteString(prefix)
+			} else {
+				sb.WriteByte(' ')
+				sb.WriteString(c.Text)
+			}
+		}
 	}
 
-	// Add properties
+	for _, arg := range node.Arguments {
+		sb.WriteByte(' ')
+		sb.WriteString(serializeValue(arg))
+	}
 	for _, prop := range node.Properties {
-		sb.WriteString(" ")
+		sb.WriteByte(' ')
 		sb.WriteString(serializeProperty(prop))
 	}
 
-	// Add children if present
-	if len(node.Children) > 0 {
-		sb.WriteString(" {\n")
-		for _, child := range node.Children {
-			sb.WriteString(serializeNode(child, indent+1))
-			sb.WriteString("\n")
+	if len(node.Children) > 0 || len(node.ChildComments) > 0 || hasOpeningComment {
+		sb.WriteString(" {")
+		writeInlineComments(sb, node.Comments, parser.CommentOpening, prefix+"  ")
+		sb.WriteByte('\n')
+		if len(node.Children) > 0 || len(node.ChildComments) > 0 {
+			writeBlock(sb, node.Children, node.ChildComments, indent+1)
+			sb.WriteByte('\n')
 		}
-		if indent > 0 {
-			sb.WriteString(strings.Repeat("  ", indent))
-		}
-		sb.WriteString("}")
+		sb.WriteString(prefix)
+		sb.WriteByte('}')
 	}
+	writeInlineComments(sb, node.Comments, parser.CommentTrailing, prefix)
+}
 
-	return sb.String()
+func writeInlineComments(sb *strings.Builder, comments []parser.Comment, placement parser.CommentPlacement, prefix string) {
+	afterLineComment := false
+	for _, c := range comments {
+		if c.Placement != placement {
+			continue
+		}
+		if afterLineComment {
+			sb.WriteByte('\n')
+			sb.WriteString(prefix)
+		} else {
+			sb.WriteByte(' ')
+		}
+		sb.WriteString(c.Text)
+		afterLineComment = strings.HasPrefix(c.Text, "//")
+	}
 }
 
 // serializeValue converts a value to its KDL text representation

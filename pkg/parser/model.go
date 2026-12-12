@@ -2,8 +2,9 @@ package parser
 
 // Document represents the top-level KDL document
 type Document struct {
-	Nodes []Node
-	// Comments []Comment
+	Nodes    []Node
+	Comments []BlockComment // Comments not attached to any top-level node.
+	source   *documentSource
 }
 
 // Node represents a KDL node with name, arguments, properties, and children
@@ -13,6 +14,8 @@ type Node struct {
 	Arguments      []Value
 	Properties     []Property
 	Children       []Node
+	Comments       []Comment      // Comments that travel with this node.
+	ChildComments  []BlockComment // Unattached comments in this node's child block.
 }
 
 // Value represents any KDL value (argument or property value)

@@ -19,7 +19,7 @@ import (
 func TestDuplicateProperties_Simple(t *testing.T) {
 	input := `node a=1 a=2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -40,7 +40,7 @@ func TestDuplicateProperties_Simple(t *testing.T) {
 func TestDuplicateProperties_ThreeDuplicates(t *testing.T) {
 	input := `node key="first" key="second" key="third"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -61,7 +61,7 @@ func TestDuplicateProperties_ThreeDuplicates(t *testing.T) {
 func TestDuplicateProperties_DifferentTypes(t *testing.T) {
 	input := `node val="string" val=42 val=#true`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -82,7 +82,7 @@ func TestDuplicateProperties_DifferentTypes(t *testing.T) {
 func TestDuplicateProperties_WithTypeAnnotations(t *testing.T) {
 	input := `node x=(i32)10 x=(f64)20.5`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -103,7 +103,7 @@ func TestDuplicateProperties_WithTypeAnnotations(t *testing.T) {
 func TestDuplicateProperties_MixedWithArguments(t *testing.T) {
 	input := `node "arg1" key=1 "arg2" key=2 "arg3" key=3`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -128,7 +128,7 @@ func TestDuplicateProperties_MixedWithArguments(t *testing.T) {
 func TestDuplicateProperties_MultipleDifferentKeys(t *testing.T) {
 	input := `node a=1 b=2 a=3 b=4 c=5`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -154,7 +154,7 @@ func TestDuplicateProperties_WithLineContinuation(t *testing.T) {
   key=2 \
   key=3`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -177,7 +177,7 @@ func TestDuplicateProperties_InChildren(t *testing.T) {
   child x=1 x=2
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -205,7 +205,7 @@ func TestDuplicateProperties_InChildren(t *testing.T) {
 func TestDuplicateProperties_NullOverridesValue(t *testing.T) {
 	input := `node key="value" key=#null`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -226,7 +226,7 @@ func TestDuplicateProperties_NullOverridesValue(t *testing.T) {
 func TestDuplicateProperties_SpecialNumbers(t *testing.T) {
 	input := `node val=1.5 val=#inf val=#-inf val=#nan`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -247,7 +247,7 @@ func TestDuplicateProperties_SpecialNumbers(t *testing.T) {
 func TestDuplicateProperties_BareIdentifiers(t *testing.T) {
 	input := `node key=first-value key=second-value key=third-value`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -268,7 +268,7 @@ func TestDuplicateProperties_BareIdentifiers(t *testing.T) {
 func TestDuplicateProperties_RawStrings(t *testing.T) {
 	input := `node path=#"C:\first"# path=#"C:\second"#`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -294,7 +294,7 @@ func TestDuplicateNodeNames_TwoNodes(t *testing.T) {
 	input := `node
 node`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node"),
@@ -311,7 +311,7 @@ func TestDuplicateNodeNames_ThreeNodesWithDifferentValues(t *testing.T) {
 item "second"
 item "third"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -350,7 +350,7 @@ func TestDuplicateNodeNames_WithProperties(t *testing.T) {
 config port=8080
 config host="localhost"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -391,7 +391,7 @@ func TestDuplicateNodeNames_InChildren(t *testing.T) {
   child "third"
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -439,7 +439,7 @@ node1
 node3
 node2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node1"),
@@ -461,7 +461,7 @@ node2`
 func TestDuplicateArguments_SameValue(t *testing.T) {
 	input := `node "value" "value" "value"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -484,7 +484,7 @@ func TestDuplicateArguments_SameValue(t *testing.T) {
 func TestDuplicateArguments_SameNumber(t *testing.T) {
 	input := `node 42 42 42`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -507,7 +507,7 @@ func TestDuplicateArguments_SameNumber(t *testing.T) {
 func TestDuplicateArguments_SameBareIdentifier(t *testing.T) {
 	input := `node foo foo foo`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -530,7 +530,7 @@ func TestDuplicateArguments_SameBareIdentifier(t *testing.T) {
 func TestDuplicateArguments_SameBoolean(t *testing.T) {
 	input := `node #true #true #false #false`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -554,7 +554,7 @@ func TestDuplicateArguments_SameBoolean(t *testing.T) {
 func TestDuplicateArguments_SameNull(t *testing.T) {
 	input := `node #null #null #null`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -577,7 +577,7 @@ func TestDuplicateArguments_SameNull(t *testing.T) {
 func TestDuplicateArguments_WithTypeAnnotations(t *testing.T) {
 	input := `node (i32)10 (i32)10 (i32)10`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -600,7 +600,7 @@ func TestDuplicateArguments_WithTypeAnnotations(t *testing.T) {
 func TestDuplicateArguments_MixedWithProperties(t *testing.T) {
 	input := `node "arg" key=1 "arg" key=2 "arg"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -631,7 +631,7 @@ func TestComplexDuplication_AllTypes(t *testing.T) {
 node1 "arg3" b=3
 node2 x=10 x=20 x=30`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -676,7 +676,7 @@ func TestComplexDuplication_NestedChildren(t *testing.T) {
   child key=3 key=4
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -712,7 +712,7 @@ func TestComplexDuplication_NestedChildren(t *testing.T) {
 func TestComplexDuplication_WithSlashdash(t *testing.T) {
 	input := `node key=1 /-key=999 key=2 key=3`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{

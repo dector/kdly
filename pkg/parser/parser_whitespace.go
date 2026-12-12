@@ -53,6 +53,7 @@ func (p *Parser) trySkipEscapedNewline() bool {
 	savedPos := p.pos
 	savedLine := p.line
 	savedCol := p.col
+	savedComments := len(p.comments)
 
 	p.advance() // skip '\\'
 
@@ -80,6 +81,7 @@ func (p *Parser) trySkipEscapedNewline() bool {
 	p.pos = savedPos
 	p.line = savedLine
 	p.col = savedCol
+	p.comments = p.comments[:savedComments]
 	return false
 }
 
@@ -93,60 +95,14 @@ func (p *Parser) skipWhitespace() {
 // skipComments skips line comments (//) and multiline comments (/* */)
 // Note: This does NOT handle slashdash (/-) comments, which are handled separately
 func (p *Parser) skipComments() bool {
-	if p.isEOF() {
+	lineComment := p.peek() == '/' && p.pos+1 < len(p.input) && p.input[p.pos+1] == '/'
+	if !p.skipInlineComments() {
 		return false
 	}
-
-	ch := p.peek()
-	if ch != '/' {
-		return false
+	if lineComment && p.peek() == '\n' {
+		p.advance()
 	}
-
-	// Need to check the next character
-	if p.pos+1 >= len(p.input) {
-		return false
-	}
-
-	nextCh := p.input[p.pos+1]
-
-	if nextCh == '/' {
-		// Line comment - skip until end of line or EOF
-		p.advance() // skip first /
-		p.advance() // skip second /
-		for !p.isEOF() && p.peek() != '\n' {
-			p.advance()
-		}
-		// Optionally skip the newline itself
-		if !p.isEOF() && p.peek() == '\n' {
-			p.advance()
-		}
-		return true
-	} else if nextCh == '*' {
-		// Multiline comment - skip until matching */
-		// KDL v2 supports nested multiline comments
-		p.advance() // skip /
-		p.advance() // skip *
-
-		depth := 1
-		for !p.isEOF() && depth > 0 {
-			if p.peek() == '/' && p.pos+1 < len(p.input) && p.input[p.pos+1] == '*' {
-				// Found nested comment start
-				p.advance() // skip /
-				p.advance() // skip *
-				depth++
-			} else if p.peek() == '*' && p.pos+1 < len(p.input) && p.input[p.pos+1] == '/' {
-				// Found comment end
-				p.advance() // skip *
-				p.advance() // skip /
-				depth--
-			} else {
-				p.advance()
-			}
-		}
-		return true
-	}
-
-	return false
+	return true
 }
 
 // skipWhitespaceAndComments skips both whitespace and comments
@@ -170,6 +126,7 @@ func (p *Parser) skipInlineComments() bool {
 		return false
 	}
 
+	start := p.pos
 	nextCh := p.input[p.pos+1]
 
 	if nextCh == '/' {
@@ -178,6 +135,7 @@ func (p *Parser) skipInlineComments() bool {
 		for !p.isEOF() && p.peek() != '\n' && p.peek() != '\r' {
 			p.advance()
 		}
+		p.recordComment(start, p.pos)
 		return true
 	}
 
@@ -199,6 +157,7 @@ func (p *Parser) skipInlineComments() bool {
 				p.advance()
 			}
 		}
+		p.recordComment(start, p.pos)
 		return true
 	}
 

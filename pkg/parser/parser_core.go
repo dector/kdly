@@ -26,6 +26,8 @@ type Parser struct {
 	disableTypeAnnotations   bool   // if true, type annotations are not allowed and will cause parse errors
 	nodeBodySawChildBlock    bool
 	nodeBodyPendingSeparator bool
+	discardComments          bool
+	comments                 []scannedComment
 }
 
 // New creates a new Parser instance
@@ -48,6 +50,13 @@ func (p *Parser) WithAllowDuplicateProperties(allow bool) *Parser {
 // This is useful for enforcing explicit types in configuration files.
 func (p *Parser) WithDisableTypeAnnotations(disable bool) *Parser {
 	p.disableTypeAnnotations = disable
+	return p
+}
+
+// WithPreserveComments controls whether Parse retains comments and original source.
+// Preservation is enabled by default. Disabling it restores normalized output.
+func (p *Parser) WithPreserveComments(preserve bool) *Parser {
+	p.discardComments = !preserve
 	return p
 }
 

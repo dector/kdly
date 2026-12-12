@@ -19,7 +19,7 @@ func TestConfigurableDefault_SpecCompliant(t *testing.T) {
 	input := `node a=1 a=2`
 
 	// Default behavior: spec-compliant (rightmost wins)
-	parser := New()
+	parser := New().WithPreserveComments(false)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -42,7 +42,7 @@ func TestConfigurableExplicitFalse_SpecCompliant(t *testing.T) {
 	input := `node key="first" key="second" key="third"`
 
 	// Explicitly set to false: spec-compliant (rightmost wins)
-	parser := New().WithAllowDuplicateProperties(false)
+	parser := New().WithPreserveComments(false).WithAllowDuplicateProperties(false)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -69,7 +69,7 @@ func TestConfigurableAllowDuplicates_KeepAll(t *testing.T) {
 	input := `node a=1 a=2`
 
 	// Allow duplicates: keep all
-	parser := New().WithAllowDuplicateProperties(true)
+	parser := New().WithPreserveComments(false).WithAllowDuplicateProperties(true)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -92,7 +92,7 @@ func TestConfigurableAllowDuplicates_KeepAll(t *testing.T) {
 func TestConfigurableAllowDuplicates_ThreeDuplicates(t *testing.T) {
 	input := `node key="first" key="second" key="third"`
 
-	parser := New().WithAllowDuplicateProperties(true)
+	parser := New().WithPreserveComments(false).WithAllowDuplicateProperties(true)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -116,7 +116,7 @@ func TestConfigurableAllowDuplicates_ThreeDuplicates(t *testing.T) {
 func TestConfigurableAllowDuplicates_DifferentTypes(t *testing.T) {
 	input := `node val="string" val=42 val=#true val=#null`
 
-	parser := New().WithAllowDuplicateProperties(true)
+	parser := New().WithPreserveComments(false).WithAllowDuplicateProperties(true)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -141,7 +141,7 @@ func TestConfigurableAllowDuplicates_DifferentTypes(t *testing.T) {
 func TestConfigurableAllowDuplicates_MultipleDifferentKeys(t *testing.T) {
 	input := `node a=1 b=2 a=3 b=4 c=5 a=6`
 
-	parser := New().WithAllowDuplicateProperties(true)
+	parser := New().WithPreserveComments(false).WithAllowDuplicateProperties(true)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -168,7 +168,7 @@ func TestConfigurableAllowDuplicates_MultipleDifferentKeys(t *testing.T) {
 func TestConfigurableAllowDuplicates_WithTypeAnnotations(t *testing.T) {
 	input := `node x=(i32)10 x=(f64)20.5 x=(i32)30`
 
-	parser := New().WithAllowDuplicateProperties(true)
+	parser := New().WithPreserveComments(false).WithAllowDuplicateProperties(true)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -192,7 +192,7 @@ func TestConfigurableAllowDuplicates_WithTypeAnnotations(t *testing.T) {
 func TestConfigurableAllowDuplicates_MixedWithArguments(t *testing.T) {
 	input := `node "arg1" key=1 "arg2" key=2 "arg3" key=3`
 
-	parser := New().WithAllowDuplicateProperties(true)
+	parser := New().WithPreserveComments(false).WithAllowDuplicateProperties(true)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -226,7 +226,7 @@ func TestConfigurableAllowDuplicates_InChildren_Enabled(t *testing.T) {
   child x=1 x=2 x=3
 }`
 
-	parser := New().WithAllowDuplicateProperties(true)
+	parser := New().WithPreserveComments(false).WithAllowDuplicateProperties(true)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -259,7 +259,7 @@ func TestConfigurableAllowDuplicates_InChildren_Disabled(t *testing.T) {
   child x=1 x=2 x=3
 }`
 
-	parser := New().WithAllowDuplicateProperties(false)
+	parser := New().WithPreserveComments(false).WithAllowDuplicateProperties(false)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -292,7 +292,7 @@ func TestConfigurableAllowDuplicates_NestedChildren(t *testing.T) {
   }
 }`
 
-	parser := New().WithAllowDuplicateProperties(true)
+	parser := New().WithPreserveComments(false).WithAllowDuplicateProperties(true)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -349,7 +349,7 @@ func TestConfigurableBuilderPattern_MultipleCalls(t *testing.T) {
 	input := `node a=1 a=2`
 
 	// Test toggling the setting
-	parser := New().WithAllowDuplicateProperties(true).WithAllowDuplicateProperties(false)
+	parser := New().WithPreserveComments(false).WithAllowDuplicateProperties(true).WithAllowDuplicateProperties(false)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{

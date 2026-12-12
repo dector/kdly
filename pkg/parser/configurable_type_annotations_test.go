@@ -19,7 +19,7 @@ func TestTypeAnnotationsDefault_Allowed(t *testing.T) {
 	input := `(contributor)person name="Foo McBar"`
 
 	// Default behavior: type annotations are allowed
-	parser := New()
+	parser := New().WithPreserveComments(false)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -43,7 +43,7 @@ func TestTypeAnnotationsExplicitFalse_Allowed(t *testing.T) {
 	input := `node (i32)42`
 
 	// Explicitly set to false: type annotations are allowed
-	parser := New().WithDisableTypeAnnotations(false)
+	parser := New().WithPreserveComments(false).WithDisableTypeAnnotations(false)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -67,7 +67,7 @@ func TestTypeAnnotationsDefault_AllowedWithProperties(t *testing.T) {
 	input := `node count=(i32)42 id=(uuid)"550e8400-e29b-41d4-a716-446655440000"`
 
 	// Default behavior: type annotations are allowed
-	parser := New()
+	parser := New().WithPreserveComments(false)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -92,7 +92,7 @@ func TestTypeAnnotationsDefault_MixedArgumentsAndPropertiesWithTypes(t *testing.
 	input := `node (i32)10 (i32)20 key1=(uuid)"abc" key2=(f64)3.14`
 
 	// Default behavior: type annotations are allowed
-	parser := New()
+	parser := New().WithPreserveComments(false)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -202,7 +202,7 @@ func TestTypeAnnotationsDisabled_MultipleAnnotations_FirstError(t *testing.T) {
 func TestTypeAnnotationsDisabled_NoAnnotations_Success(t *testing.T) {
 	input := `node "arg1" key="value"`
 
-	parser := New().WithDisableTypeAnnotations(true)
+	parser := New().WithPreserveComments(false).WithDisableTypeAnnotations(true)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -227,7 +227,7 @@ func TestTypeAnnotationsDisabled_NoAnnotations_Success(t *testing.T) {
 func TestTypeAnnotationsDisabled_PropertiesWithoutTypes_Success(t *testing.T) {
 	input := `node count=42 name="test" enabled=#true`
 
-	parser := New().WithDisableTypeAnnotations(true)
+	parser := New().WithPreserveComments(false).WithDisableTypeAnnotations(true)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{
@@ -252,7 +252,7 @@ func TestTypeAnnotationsDisabled_PropertiesWithoutTypes_Success(t *testing.T) {
 func TestTypeAnnotationsDisabled_MixedArgumentsAndPropertiesNoTypes_Success(t *testing.T) {
 	input := `node 10 20 key1="abc" key2=3.14`
 
-	parser := New().WithDisableTypeAnnotations(true)
+	parser := New().WithPreserveComments(false).WithDisableTypeAnnotations(true)
 	doc, err := parser.Parse(input)
 	want := &Document{
 		Nodes: []Node{

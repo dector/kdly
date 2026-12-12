@@ -31,7 +31,7 @@ func TestEmptyDocument(t *testing.T) {
 func TestSingleSimpleNode(t *testing.T) {
 	input := `hello`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("hello"),
@@ -45,7 +45,7 @@ func TestSingleSimpleNode(t *testing.T) {
 func TestSingleSimpleNode_withQuotes(t *testing.T) {
 	input := `"illegal(){}[]/\\=#;identifier"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node(`illegal(){}[]/\=#;identifier`),
@@ -59,7 +59,7 @@ func TestSingleSimpleNode_withQuotes(t *testing.T) {
 func TestSingleSimpleNode_flexibleBare(t *testing.T) {
 	input := "-<123~!$@%^&*,.:'`|?+>"
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("-<123~!$@%^&*,.:'`|?+>"),
@@ -73,7 +73,7 @@ func TestSingleSimpleNode_flexibleBare(t *testing.T) {
 func TestNodeWithStringArgument(t *testing.T) {
 	input := `title "Hello, World"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -94,7 +94,7 @@ func TestNodeWithStringArgument(t *testing.T) {
 func TestNodeWithBareStringArgument(t *testing.T) {
 	input := `node1 this-is-a-string`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -115,7 +115,7 @@ func TestNodeWithBareStringArgument(t *testing.T) {
 func TestNodeWithEscapedStringArgument(t *testing.T) {
 	input := `node2 "this\nhas\tescapes"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -136,7 +136,7 @@ func TestNodeWithEscapedStringArgument(t *testing.T) {
 func TestNodeWithRawStringArgument(t *testing.T) {
 	input := `node3 #"C:\Users\zkat\raw\string"#`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -161,7 +161,7 @@ func TestNodeWithRawStringArgument(t *testing.T) {
 func TestNodeWithMultipleArguments(t *testing.T) {
 	input := `bookmarks 12 15 188 1234`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -185,7 +185,7 @@ func TestNodeWithMultipleArguments(t *testing.T) {
 func TestNodeWithBooleanAndNull(t *testing.T) {
 	input := `flags #true #false #null`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -208,7 +208,7 @@ func TestNodeWithBooleanAndNull(t *testing.T) {
 func TestNodeWithHexNumbers(t *testing.T) {
 	input := `color 0xdeadbeef`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -233,7 +233,7 @@ func TestNodeWithHexNumbers(t *testing.T) {
 func TestNodeWithProperties(t *testing.T) {
 	input := `author "Alex Monad" email=alex@example.com active=#true`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -257,7 +257,7 @@ func TestNodeWithProperties(t *testing.T) {
 func TestTypeAnnotations(t *testing.T) {
 	input := `numbers (u8)10 (uuid)"123e4567-e89b-12d3-a456-426614174000"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -316,7 +316,7 @@ func TestSlashdashComment_SimpleNode(t *testing.T) {
 	input := `/-node1
 node2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node2"),
@@ -331,7 +331,7 @@ func TestSlashdashComment_NodeWithSpace(t *testing.T) {
 	input := `/- node1
 node2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node2"),
@@ -349,7 +349,7 @@ func TestSlashdashComment_NodeWithChildren(t *testing.T) {
 }
 visible`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("visible"),
@@ -363,7 +363,7 @@ visible`
 func TestSlashdashComment_Argument(t *testing.T) {
 	input := `node "visible1" /-"commented" "visible2"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -385,7 +385,7 @@ func TestSlashdashComment_Argument(t *testing.T) {
 func TestSlashdashComment_ArgumentWithSpace(t *testing.T) {
 	input := `node "visible1" /- "commented" "visible2"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -407,7 +407,7 @@ func TestSlashdashComment_ArgumentWithSpace(t *testing.T) {
 func TestSlashdashComment_Property(t *testing.T) {
 	input := `node visible=1 /-commented=2 another=3`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -432,7 +432,7 @@ func TestSlashdashComment_ChildrenBlock(t *testing.T) {
   child2
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node"),
@@ -446,7 +446,7 @@ func TestSlashdashComment_ChildrenBlock(t *testing.T) {
 func TestSlashdashComment_MultipleElements(t *testing.T) {
 	input := `node /-"arg1" key=/-"val1" /-prop=5 "arg2"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -473,7 +473,7 @@ node1
 /* block comment */
 node3`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node1"),
@@ -492,7 +492,7 @@ node3`
 func TestSpecialNumeric_PositiveInfinity(t *testing.T) {
 	input := `value #inf`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -513,7 +513,7 @@ func TestSpecialNumeric_PositiveInfinity(t *testing.T) {
 func TestSpecialNumeric_NegativeInfinity(t *testing.T) {
 	input := `value #-inf`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -534,7 +534,7 @@ func TestSpecialNumeric_NegativeInfinity(t *testing.T) {
 func TestSpecialNumeric_NaN(t *testing.T) {
 	input := `value #nan`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -555,7 +555,7 @@ func TestSpecialNumeric_NaN(t *testing.T) {
 func TestSpecialNumeric_MixedWithRegularNumbers(t *testing.T) {
 	input := `values 3.14 #inf -2.5 #-inf 0 #nan`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -581,7 +581,7 @@ func TestSpecialNumeric_MixedWithRegularNumbers(t *testing.T) {
 func TestSpecialNumeric_InProperties(t *testing.T) {
 	input := `node max=#inf min=#-inf error=#nan`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -604,7 +604,7 @@ func TestSpecialNumeric_InProperties(t *testing.T) {
 func TestSpecialNumeric_WithTypeAnnotations(t *testing.T) {
 	input := `node (f64)#inf (f32)#-inf (float)#nan`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -633,7 +633,7 @@ func TestLineContinuation_SimpleArguments(t *testing.T) {
      arg2 \
      arg3`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -658,7 +658,7 @@ func TestLineContinuation_WithProperties(t *testing.T) {
   key1=value1 \
   key2=value2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -683,7 +683,7 @@ func TestLineContinuation_MultipleNodes(t *testing.T) {
   arg2
 node2 arg3`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -716,7 +716,7 @@ func TestLineContinuation_WithComments(t *testing.T) {
   arg1 \
   arg2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -741,7 +741,7 @@ func TestLineContinuation_BeforeChildren(t *testing.T) {
   child
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -765,7 +765,7 @@ func TestLineContinuation_MixedWithValues(t *testing.T) {
   #true \
   key=value`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -793,7 +793,7 @@ func TestLineContinuation_MixedWithValues_AnotherOrder(t *testing.T) {
   key=value \
   #true`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -822,7 +822,7 @@ func TestLineContinuation_MixedWithValues_AnotherOrder(t *testing.T) {
 func TestBareIdentifier_AllowValidBare(t *testing.T) {
 	input := `valid-identifier`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("valid-identifier"),
@@ -836,7 +836,7 @@ func TestBareIdentifier_AllowValidBare(t *testing.T) {
 func TestBareIdentifier_AllowDashInMiddle(t *testing.T) {
 	input := `my-node-name`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("my-node-name"),
@@ -850,7 +850,7 @@ func TestBareIdentifier_AllowDashInMiddle(t *testing.T) {
 func TestBareIdentifier_NumberAsArgument(t *testing.T) {
 	input := `node -123 +456 -.5 +.5`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -877,7 +877,7 @@ node1
 // Another comment
 node2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node1"),
@@ -897,7 +897,7 @@ node1
 node2
 /* Comment after */`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node1"),
@@ -912,7 +912,7 @@ node2
 func TestInlineCommentAfterNode(t *testing.T) {
 	input := `node1 // inline comment`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node1"),
@@ -931,7 +931,7 @@ node1
 node2 // inline
 /* Final comment */`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node1"),
@@ -962,7 +962,7 @@ func TestQuotedMultilineString(t *testing.T) {
   world
   """`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -983,7 +983,7 @@ func TestQuotedMultilineString(t *testing.T) {
 func TestRawString(t *testing.T) {
 	input := `path #"C:\path\to\file"#`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1095,7 +1095,7 @@ func TestNodeWithChildren(t *testing.T) {
   }
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1136,7 +1136,7 @@ func TestMixedConstructs(t *testing.T) {
   debug #true
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1186,7 +1186,7 @@ func TestMultipleTopLevelNodes(t *testing.T) {
 node2
 node3`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node1"),
@@ -1202,7 +1202,7 @@ node3`
 func TestNodeWithOnlyProperties(t *testing.T) {
 	input := `config debug=#true port=8080`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1224,7 +1224,7 @@ func TestNodeWithOnlyProperties(t *testing.T) {
 func TestNodeWithEmptyChildren(t *testing.T) {
 	input := `container {}`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("container"),
@@ -1242,7 +1242,7 @@ func TestNodeWithEmptyChildren(t *testing.T) {
 func TestNumbersWithUnderscores_Simple(t *testing.T) {
 	input := `value 1_000_000`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1263,7 +1263,7 @@ func TestNumbersWithUnderscores_Simple(t *testing.T) {
 func TestNumbersWithUnderscores_Multiple(t *testing.T) {
 	input := `values 1_000 100_000 1_000_000`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1286,7 +1286,7 @@ func TestNumbersWithUnderscores_Multiple(t *testing.T) {
 func TestNumbersWithUnderscores_FloatingPoint(t *testing.T) {
 	input := `value 3_141.592_653`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1307,7 +1307,7 @@ func TestNumbersWithUnderscores_FloatingPoint(t *testing.T) {
 func TestNumbersWithUnderscores_Hexadecimal(t *testing.T) {
 	input := `color 0xdead_beef 0xFF_00_FF`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1329,7 +1329,7 @@ func TestNumbersWithUnderscores_Hexadecimal(t *testing.T) {
 func TestNumbersWithUnderscores_Binary(t *testing.T) {
 	input := `bits 0b1010_1100 0b1111_0000_1111_0000`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1351,7 +1351,7 @@ func TestNumbersWithUnderscores_Binary(t *testing.T) {
 func TestNumbersWithUnderscores_InProperties(t *testing.T) {
 	input := `config timeout=30_000 max_size=1_000_000`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1373,7 +1373,7 @@ func TestNumbersWithUnderscores_InProperties(t *testing.T) {
 func TestBinaryAndOctalNumbers_Basic(t *testing.T) {
 	input := `bits 0b1010 0o755`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1395,7 +1395,7 @@ func TestBinaryAndOctalNumbers_Basic(t *testing.T) {
 func TestBinaryAndOctalNumbers_UpperCase(t *testing.T) {
 	input := `bits 0B1010 0O755`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1417,7 +1417,7 @@ func TestBinaryAndOctalNumbers_UpperCase(t *testing.T) {
 func TestBinaryAndOctalNumbers_WithUnderscores(t *testing.T) {
 	input := `bits 0b1111_0000 0o7_5_5`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1439,7 +1439,7 @@ func TestBinaryAndOctalNumbers_WithUnderscores(t *testing.T) {
 func TestFloatingPointNumbers_Basic(t *testing.T) {
 	input := `coords 3.14 -2.5 1.0e10`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1462,7 +1462,7 @@ func TestFloatingPointNumbers_Basic(t *testing.T) {
 func TestFloatingPointNumbers_ScientificNotation(t *testing.T) {
 	input := `values 1.5e-3 2E10 -3.14e+5`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1485,7 +1485,7 @@ func TestFloatingPointNumbers_ScientificNotation(t *testing.T) {
 func TestFloatingPointNumbers_SignedAndUnsigned(t *testing.T) {
 	input := `values +3.14 -2.718 0.5`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1512,7 +1512,7 @@ func TestFloatingPointNumbers_SignedAndUnsigned(t *testing.T) {
 func TestMixedArgumentsAndProperties_Simple(t *testing.T) {
 	input := `person "John" age=30 "Doe" city="NYC"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1537,7 +1537,7 @@ func TestMixedArgumentsAndProperties_Simple(t *testing.T) {
 func TestMixedArgumentsAndProperties_Multiple(t *testing.T) {
 	input := `product 123 name="Widget" "v2.0" price=99.99 available=#true`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1563,7 +1563,7 @@ func TestMixedArgumentsAndProperties_Multiple(t *testing.T) {
 func TestMixedArgumentsAndProperties_AllTypes(t *testing.T) {
 	input := `node "str" num=42 #true bool=#false bare-arg key="value" #null`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1591,7 +1591,7 @@ func TestMixedArgumentsAndProperties_AllTypes(t *testing.T) {
 func TestMixedArgumentsAndProperties_WithTypeAnnotations(t *testing.T) {
 	input := `data (i32)100 format="json" (f64)3.14 compression="gzip"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1618,7 +1618,7 @@ func TestMixedArgumentsAndProperties_WithChildren(t *testing.T) {
   endpoint "/api"
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1651,7 +1651,7 @@ func TestMixedArgumentsAndProperties_WithChildren(t *testing.T) {
 func TestMixedArgumentsAndProperties_PropertiesFirst(t *testing.T) {
 	input := `config debug=#true "config.json" timeout=30`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1675,7 +1675,7 @@ func TestMixedArgumentsAndProperties_PropertiesFirst(t *testing.T) {
 func TestVariousWhitespace(t *testing.T) {
 	input := "node1\n\nnode2\n  \nnode3"
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node1"),
@@ -1691,7 +1691,7 @@ func TestVariousWhitespace(t *testing.T) {
 func TestQuotedNodeNameOnly(t *testing.T) {
 	input := `"node-with-dashes"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node-with-dashes"),
@@ -1706,7 +1706,7 @@ func TestSiblingsAfterNesting(t *testing.T) {
 	input := `first {}
 second`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("first"),
@@ -1721,7 +1721,7 @@ second`
 func TestSemicolonSeparatedNodes(t *testing.T) {
 	input := `node1; node2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node1"),
@@ -1736,7 +1736,7 @@ func TestSemicolonSeparatedNodes(t *testing.T) {
 func TestSemicolonSeparatedNodesWithChildrenInline(t *testing.T) {
 	input := `node1; node2 { node3 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node1"),
@@ -1760,7 +1760,7 @@ func TestSemicolonSeparatedNodesWithChildrenMultiline(t *testing.T) {
   node3
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			*node("node1"),

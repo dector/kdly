@@ -1,6 +1,9 @@
 package parser
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 func (p *Parser) validateDisallowedLiteralCodePoints() {
 	line := 1
@@ -42,6 +45,7 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 	p.col = 1
 	p.state = stDocumentStart
 	p.pendingNodeType = ""
+	p.comments = p.comments[:0]
 	p.validateDisallowedLiteralCodePoints()
 	if len(p.input) > 0 && p.input[0] == '\ufeff' {
 		p.advance()
@@ -52,6 +56,15 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 	}
 
 	var currentNode *Node
+	var span nodeSpan
+	var spans []nodeSpan
+	finishNode := func() {
+		doc.Nodes = append(doc.Nodes, *currentNode)
+		if !p.discardComments {
+			spans = append(spans, span)
+		}
+		currentNode = nil
+	}
 
 	// Main state machine loop
 	for p.state != stDocumentEnd {
@@ -66,6 +79,7 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 				p.skipSlashdashNode()
 				// Stay in stDocumentStart to process the next node
 			} else {
+				span = nodeSpan{start: p.pos}
 				// Check for optional type annotation before node name
 				var nodeTypeAnnotation string
 				if p.peek() == '(' {
@@ -143,15 +157,16 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 			// After node name, check for arguments, properties, children, or end
 			// Skip only spaces and tabs, not newlines (newlines terminate nodes)
 			bodyStartPos := p.pos
+			span.end = p.pos
 			p.skipInlineWhitespaceAndComments()
+			span.limit = p.pos
 			hadSeparator := p.pos != bodyStartPos || p.nodeBodyPendingSeparator
 			p.nodeBodyPendingSeparator = false
 
 			if p.isEOF() {
 				// End of document - add current node
 				if currentNode != nil {
-					doc.Nodes = append(doc.Nodes, *currentNode)
-					currentNode = nil
+					finishNode()
 				}
 				p.state = stDocumentEnd
 			} else if p.isSlashdash() {
@@ -179,8 +194,7 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 				if ch == '\n' || ch == '\r' || ch == ';' {
 					// Node is complete
 					if currentNode != nil {
-						doc.Nodes = append(doc.Nodes, *currentNode)
-						currentNode = nil
+						finishNode()
 					}
 					p.advance() // consume terminator
 					p.state = stDocumentStart
@@ -194,10 +208,11 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 				} else if ch == '{' {
 					// Children block
 					if currentNode != nil {
-						if err := p.parseAndAttachChildren(currentNode); err != nil {
+						if err := p.parseAndAttachChildren(currentNode, &span); err != nil {
 							return nil, err
 						}
 						p.nodeBodySawChildBlock = true
+						span.end = p.pos
 
 						p.skipInlineWhitespaceAndComments()
 						for p.isSlashdash() {
@@ -209,6 +224,7 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 						if !p.isEOF() && p.peek() != '\n' && p.peek() != '\r' && p.peek() != ';' {
 							p.panicAt("expected node terminator after children block")
 						}
+						span.limit = p.pos
 						if !p.isEOF() && p.peek() == ';' {
 							p.advance()
 						}
@@ -217,8 +233,7 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 					// After parsing children, we've consumed the closing '}'
 					// Add the current node to the document and move on
 					if currentNode != nil {
-						doc.Nodes = append(doc.Nodes, *currentNode)
-						currentNode = nil
+						finishNode()
 					}
 					p.state = stDocumentStart
 				} else if ch == '#' {
@@ -260,5 +275,9 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 		}
 	}
 
+	if !p.discardComments {
+		doc.Comments = p.attachBlockComments(doc.Nodes, spans, p.comments)
+		doc.source = &documentSource{input, cloneNodes(doc.Nodes), slices.Clone(doc.Comments)}
+	}
 	return doc, nil
 }

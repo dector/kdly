@@ -14,7 +14,7 @@ import (
 func TestNodeTypeAnnotation_Basic(t *testing.T) {
 	input := `(contributor)person name="Foo McBar"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -43,7 +43,7 @@ func TestNodeTypeAnnotation_Basic(t *testing.T) {
 func TestNodeTypeAnnotation_WithoutTypeAnnotation(t *testing.T) {
 	input := `person name="Foo McBar"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -72,7 +72,7 @@ func TestNodeTypeAnnotation_WithoutTypeAnnotation(t *testing.T) {
 func TestNodeTypeAnnotation_QuotedNodeName(t *testing.T) {
 	input := `(author)"my node" key="value"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -101,7 +101,7 @@ func TestNodeTypeAnnotation_QuotedNodeName(t *testing.T) {
 func TestNodeTypeAnnotation_WithArguments(t *testing.T) {
 	input := `(person)author "John Doe" age=30`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -135,7 +135,7 @@ func TestNodeTypeAnnotation_WithArguments(t *testing.T) {
 func TestNodeTypeAnnotation_WithTypedArguments(t *testing.T) {
 	input := `(config)server (url)"https://example.com" (port)8080`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -170,7 +170,7 @@ func TestNodeTypeAnnotation_WithChildren(t *testing.T) {
   (child-type)child2 x=2
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -224,7 +224,7 @@ func TestNodeTypeAnnotation_MultipleNodes(t *testing.T) {
 (contributor)person name="Bob"
 (reviewer)person name="Charlie"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -284,7 +284,7 @@ func TestNodeTypeAnnotation_WithSlashdash(t *testing.T) {
 	input := `/- (commented)node1 x=1
 (author)node2 x=2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -315,7 +315,7 @@ func TestNodeTypeAnnotation_MixedAnnotatedAndNot(t *testing.T) {
 node2 x=2
 (typed)node3 x=3`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -378,7 +378,7 @@ func TestNodeTypeAnnotation_NestedChildren(t *testing.T) {
   }
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -451,7 +451,7 @@ func TestNodeTypeAnnotation_RealWorld_PackageManifest(t *testing.T) {
   }
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{
@@ -540,7 +540,7 @@ func TestNodeTypeAnnotation_RealWorld_DataSchema(t *testing.T) {
   (relation)posts type="one-to-many" target="Post"
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 
 	want := &Document{
 		Nodes: []Node{

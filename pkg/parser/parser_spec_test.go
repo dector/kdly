@@ -10,7 +10,7 @@ func TestSpec_AllEscapes(t *testing.T) {
 	input := `node "\"\\\b\f\n\r\t\s"
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -34,7 +34,7 @@ func Test_AllNodeFields(t *testing.T) {
 }
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -65,7 +65,7 @@ func Test_ArgAndPropSameName(t *testing.T) {
 	input := `node arg arg=val
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -89,7 +89,7 @@ func Test_ArgBare(t *testing.T) {
 	input := `node a
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -111,7 +111,7 @@ func Test_ArgFalseType(t *testing.T) {
 	input := `node (type)#false
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -132,7 +132,7 @@ func Test_ArgFalseType(t *testing.T) {
 func Test_ArgFloatType(t *testing.T) {
 	input := `node (type)2.5`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -154,7 +154,7 @@ func Test_ArgHexType(t *testing.T) {
 	input := `node (type)0x10
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -176,7 +176,7 @@ func Test_ArgNullType(t *testing.T) {
 	input := `node (type)#null
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -198,7 +198,7 @@ func Test_ArgRawStringType(t *testing.T) {
 	input := `node (type)#"str"#
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -220,7 +220,7 @@ func Test_ArgStringType(t *testing.T) {
 	input := `node (type)"str"
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -242,7 +242,7 @@ func Test_ArgTrueType(t *testing.T) {
 	input := `node (type)#true
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -264,7 +264,7 @@ func Test_ArgType(t *testing.T) {
 	input := `node (type)arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -286,7 +286,7 @@ func Test_ArgZeroType(t *testing.T) {
 	input := `node (type)0
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -307,7 +307,7 @@ func Test_ArgZeroType(t *testing.T) {
 func Test_AsteriskInBlockComment(t *testing.T) {
 	input := `node /* * */`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -327,7 +327,7 @@ func Test_BareEmoji(t *testing.T) {
 	input := `😁 happy!
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -348,7 +348,7 @@ func Test_BareEmoji(t *testing.T) {
 func Test_BareIdentDot(t *testing.T) {
 	input := `node .`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -396,7 +396,7 @@ func Test_BareIdentNumericSignFail(t *testing.T) {
 func Test_BareIdentSign(t *testing.T) {
 	input := `node +`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -417,7 +417,7 @@ func Test_BareIdentSign(t *testing.T) {
 func Test_BareIdentSignDot(t *testing.T) {
 	input := `node +.`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -438,7 +438,7 @@ func Test_BareIdentSignDot(t *testing.T) {
 func Test_Binary(t *testing.T) {
 	input := `node 0b10`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -459,7 +459,7 @@ func Test_Binary(t *testing.T) {
 func Test_BinaryTrailingUnderscore(t *testing.T) {
 	input := `node 0b10_`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -481,7 +481,7 @@ func Test_BinaryUnderscore(t *testing.T) {
 	input := `node 0b1_0
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -502,7 +502,7 @@ func Test_BinaryUnderscore(t *testing.T) {
 func Test_BlankArgType(t *testing.T) {
 	input := `node ("")10`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -524,7 +524,7 @@ func Test_BlankNodeType(t *testing.T) {
 	input := `("")node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -545,7 +545,7 @@ func Test_BlankPropType(t *testing.T) {
 	input := `node key=("")#true
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -567,7 +567,7 @@ func Test_BlockComment(t *testing.T) {
 	input := `node /* comment */ arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -589,7 +589,7 @@ func Test_BlockCommentAfterNode(t *testing.T) {
 	input := `node /* hey */ arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -610,7 +610,7 @@ func Test_BlockCommentAfterNode(t *testing.T) {
 func Test_BlockCommentBeforeNode(t *testing.T) {
 	input := `/* hey */ node`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -630,7 +630,7 @@ func Test_BlockCommentBeforeNodeNoSpace(t *testing.T) {
 	input := `/* hey*/node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -650,7 +650,7 @@ func Test_BlockCommentNewline(t *testing.T) {
 	input := `/* hey */
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{},
 	}
@@ -662,7 +662,7 @@ func Test_BlockCommentNewline(t *testing.T) {
 func TestSpec_BomInitial(t *testing.T) {
 	input := string([]byte{0xef, 0xbb, 0xbf, 0x6e, 0x6f, 0x64, 0x65, 0x20, 0x61, 0x72, 0x67, 0x0a})
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node",
 		Arguments:  []Value{{Type: ValueTypeString, Value: "arg"}},
@@ -685,7 +685,7 @@ func Test_BooleanArg(t *testing.T) {
 	input := `node #false #true
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -708,7 +708,7 @@ func Test_BooleanProp(t *testing.T) {
 	input := `node prop1=#true prop2=#false
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -731,7 +731,7 @@ func Test_BracesInBareId(t *testing.T) {
 	input := `foo123{bar}
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -758,7 +758,7 @@ func Test_ChevronsInBareId(t *testing.T) {
 	input := `foo123<bar>foo weeee
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -780,7 +780,7 @@ func Test_CommaInBareId(t *testing.T) {
 	input := `foo123,bar weeee
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -802,7 +802,7 @@ func Test_CommentAfterArgType(t *testing.T) {
 	input := `node (type)/*hey*/10
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -824,7 +824,7 @@ func Test_CommentAfterNodeType(t *testing.T) {
 	input := `(type)/*hey*/node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -845,7 +845,7 @@ func Test_CommentAfterPropType(t *testing.T) {
 	input := `node key=(type)/*hey*/10
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -868,7 +868,7 @@ func Test_CommentAndNewline(t *testing.T) {
 node2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -894,7 +894,7 @@ func Test_CommentInArgType(t *testing.T) {
 	input := `node (type/*hey*/)10
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -916,7 +916,7 @@ func Test_CommentInNodeType(t *testing.T) {
 	input := `(type/*hey*/)node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -937,7 +937,7 @@ func Test_CommentInPropType(t *testing.T) {
 	input := `node key=(type/*hey*/)10
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -959,7 +959,7 @@ func Test_CommentedArg(t *testing.T) {
 	input := `node /- arg1 arg2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -983,7 +983,7 @@ func Test_CommentedChild(t *testing.T) {
 }
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1005,7 +1005,7 @@ func Test_CommentedLine(t *testing.T) {
 	input := `// node_1
 node_2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1027,7 +1027,7 @@ node_2
 /- node_3
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1047,7 +1047,7 @@ func Test_CommentedProp(t *testing.T) {
 	input := `node /- prop=val arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1068,7 +1068,7 @@ func Test_CommentedProp(t *testing.T) {
 func Test_CrlfBetweenNodes(t *testing.T) {
 	input := "node1\r\nnode2\r\n"
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1094,7 +1094,7 @@ func Test_DashDash(t *testing.T) {
 	input := `node --
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1144,7 +1144,7 @@ func Test_Emoji(t *testing.T) {
 	input := `node 😀
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1165,7 +1165,7 @@ func Test_Emoji(t *testing.T) {
 func Test_Empty(t *testing.T) {
 	input := ``
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{},
 	}
@@ -1186,7 +1186,7 @@ func Test_EmptyChild(t *testing.T) {
 	input := `node {
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1206,7 +1206,7 @@ func Test_EmptyChildDifferentLines(t *testing.T) {
 	input := `node {
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1225,7 +1225,7 @@ func Test_EmptyChildDifferentLines(t *testing.T) {
 func Test_EmptyChildSameLine(t *testing.T) {
 	input := `node {}`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1246,7 +1246,7 @@ func Test_EmptyChildWhitespace(t *testing.T) {
 
      }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1266,7 +1266,7 @@ func Test_EmptyLineComment(t *testing.T) {
 	input := `//
 node`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1302,7 +1302,7 @@ func TestSpec_EmptyQuotedNodeId(t *testing.T) {
 	input := `"" arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1324,7 +1324,7 @@ func TestSpec_EmptyQuotedPropKey(t *testing.T) {
 	input := `node ""=empty
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1346,7 +1346,7 @@ func TestSpec_EmptyStringArg(t *testing.T) {
 	input := `node ""
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1387,7 +1387,7 @@ func TestSpec_EscMultipleNewlines(t *testing.T) {
 2"
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1408,7 +1408,7 @@ func TestSpec_EscMultipleNewlines(t *testing.T) {
 func TestSpec_EscNewlineInString(t *testing.T) {
 	input := `node "hello\nworld"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "hello\nworld"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -1419,7 +1419,7 @@ func TestSpec_EscUnicodeInString(t *testing.T) {
 	input := `node "hello\u{0a}world"
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "hello\nworld"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -1466,7 +1466,7 @@ func TestSpec_Escline(t *testing.T) {
     arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node",
 		Arguments:  []Value{{Type: ValueTypeString, Value: "arg"}},
@@ -1483,7 +1483,7 @@ func TestSpec_EsclineAfterSemicolon(t *testing.T) {
 node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{
 		{Name: "node", Arguments: []Value{}, Properties: []Property{}, Children: []Node{}},
 		{Name: "node", Arguments: []Value{}, Properties: []Property{}, Children: []Node{}},
@@ -1497,7 +1497,7 @@ func TestSpec_EsclineAlone(t *testing.T) {
 	input := `\
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{}}
 
 	assert.NoError(t, err)
@@ -1510,7 +1510,7 @@ func TestSpec_EsclineEmptyLine(t *testing.T) {
 node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node",
 		Arguments:  []Value{},
@@ -1528,7 +1528,7 @@ func TestSpec_EsclineEndOfNode(t *testing.T) {
 b
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{
 		{Name: "a", Arguments: []Value{}, Properties: []Property{}, Children: []Node{}},
 		{Name: "b", Arguments: []Value{}, Properties: []Property{}, Children: []Node{}},
@@ -1546,7 +1546,7 @@ func TestSpec_EsclineInChildBlock(t *testing.T) {
 }
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "parent",
 		Arguments:  []Value{},
@@ -1567,7 +1567,7 @@ func TestSpec_EsclineLineComment(t *testing.T) {
     arg2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -1588,7 +1588,7 @@ func TestSpec_EsclineNode(t *testing.T) {
 node2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{
 		{Name: "node1", Arguments: []Value{}, Properties: []Property{}, Children: []Node{}},
 		{Name: "node2", Arguments: []Value{}, Properties: []Property{}, Children: []Node{}},
@@ -1603,7 +1603,7 @@ func TestSpec_EsclineNodeType(t *testing.T) {
 (type)node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:           "node",
 		TypeAnnotation: "type",
@@ -1623,7 +1623,7 @@ func TestSpec_EsclineSlashdash(t *testing.T) {
 node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1643,7 +1643,7 @@ func Test_FalsePrefixInBareId(t *testing.T) {
 	input := `false_id
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1663,7 +1663,7 @@ func Test_FalsePrefixInPropKey(t *testing.T) {
 	input := `node false_id=1
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1701,7 +1701,7 @@ func TestSpec_FloatingPointKeywords(t *testing.T) {
 	input := `floats #inf #-inf #nan
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1732,7 +1732,7 @@ func TestSpec_HashInIdFail(t *testing.T) {
 func Test_Hex(t *testing.T) {
 	input := `node 0xabcdef1234567890`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1754,7 +1754,7 @@ func Test_HexInt(t *testing.T) {
 	input := `node 0xABCDEF0123456789abcdef
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1775,7 +1775,7 @@ func Test_HexInt(t *testing.T) {
 func TestSpec_HexIntUnderscores(t *testing.T) {
 	input := `node 0xABC_def_0123`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1796,7 +1796,7 @@ func TestSpec_HexIntUnderscores(t *testing.T) {
 func TestSpec_HexLeadingZero(t *testing.T) {
 	input := `node 0x01`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1841,7 +1841,7 @@ func Test_InitialSlashdash(t *testing.T) {
 another-node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1860,7 +1860,7 @@ another-node
 func TestSpec_IntMultipleUnderscore(t *testing.T) {
 	input := `node 1_2_3_4`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "1_2_3_4"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -1870,7 +1870,7 @@ func TestSpec_IntMultipleUnderscore(t *testing.T) {
 func Test_JustBlockComment(t *testing.T) {
 	input := `/* hey */`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{},
 	}
@@ -1884,7 +1884,7 @@ func Test_JustChild(t *testing.T) {
     inner_node
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1911,7 +1911,7 @@ func Test_JustNewline(t *testing.T) {
 	input := `
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{},
 	}
@@ -1923,7 +1923,7 @@ func Test_JustNewline(t *testing.T) {
 func Test_JustNodeId(t *testing.T) {
 	input := `node`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -1942,7 +1942,7 @@ func Test_JustNodeId(t *testing.T) {
 func Test_JustSpace(t *testing.T) {
 	input := ` `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{},
 	}
@@ -2003,7 +2003,7 @@ func Test_LeadingNewline(t *testing.T) {
 	input := `
 node`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2023,7 +2023,7 @@ func TestSpec_LeadingZeroBinary(t *testing.T) {
 	input := `node 0b01
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "1", OriginalBase: NumberBaseBinary}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -2034,7 +2034,7 @@ func TestSpec_LeadingZeroInt(t *testing.T) {
 	input := `node 011
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "011"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -2045,7 +2045,7 @@ func TestSpec_LeadingZeroOct(t *testing.T) {
 	input := `node 0o01
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "1", OriginalBase: NumberBaseOctal}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -2077,7 +2077,7 @@ comments
 */ arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2101,7 +2101,7 @@ func TestSpec_MultilineNodes(t *testing.T) {
     arg2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -2124,7 +2124,7 @@ how goes?
 """#
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2150,7 +2150,7 @@ func TestSpec_MultilineRawStringContainingQuotes(t *testing.T) {
 """##
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2172,7 +2172,7 @@ func TestSpec_MultilineRawStringEmpty(t *testing.T) {
 	input := `node #"""
 """#`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2194,7 +2194,7 @@ func TestSpec_MultilineRawStringEmptyIndented(t *testing.T) {
 	input := `node #"""
 	"""#`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2220,7 +2220,7 @@ func TestSpec_MultilineRawStringIndented(t *testing.T) {
   """#
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2297,7 +2297,7 @@ how goes?
 """
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2321,7 +2321,7 @@ this string contains "quotes", twice""
 """
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2346,7 +2346,7 @@ a\\\ b
 """
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2368,7 +2368,7 @@ func TestSpec_MultilineStringEmpty(t *testing.T) {
 	input := `node """
 """`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2390,7 +2390,7 @@ func TestSpec_MultilineStringEmptyIndented(t *testing.T) {
 	input := `node """
 	"""`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2414,7 +2414,7 @@ func TestSpec_MultilineStringEscapeDelimiter(t *testing.T) {
 """
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "\"\"\"\n"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -2429,7 +2429,7 @@ bar
   \   """
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -2451,7 +2451,7 @@ bar
 \   """
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -2472,7 +2472,7 @@ func TestSpec_MultilineStringEscapeNewlineAtEnd(t *testing.T) {
 """
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -2515,7 +2515,7 @@ func TestSpec_MultilineStringIndented(t *testing.T) {
   """
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2594,7 +2594,7 @@ how goes?
 func TestSpec_MultilineStringWhitespaceOnly(t *testing.T) {
 	input := "node \"\" \"\" \"\" \"\\n\\n    \" \"\\n\"\n"
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -2619,7 +2619,7 @@ func TestSpec_MultilineStringWrappedBinary(t *testing.T) {
     """
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -2665,7 +2665,7 @@ func TestSpec_MultipleXInHexFail(t *testing.T) {
 func Test_NegativeExponent(t *testing.T) {
 	input := `node 1.0e-10`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2686,7 +2686,7 @@ func Test_NegativeExponent(t *testing.T) {
 func Test_NegativeFloat(t *testing.T) {
 	input := `node -1.0 key=-10.0`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2709,7 +2709,7 @@ func Test_NegativeFloat(t *testing.T) {
 func Test_NegativeInt(t *testing.T) {
 	input := `node -10 prop=-15`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2733,7 +2733,7 @@ func Test_NestedBlockComment(t *testing.T) {
 	input := `node /* hi /* there */ everyone */ arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2758,7 +2758,7 @@ func Test_NestedChildren(t *testing.T) {
     }
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2792,7 +2792,7 @@ func TestSpec_NestedComments(t *testing.T) {
 	input := `node /*/* nested */*/ arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2819,7 +2819,7 @@ how's
     */ arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2842,7 +2842,7 @@ func Test_NewlineBetweenNodes(t *testing.T) {
 node2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2870,7 +2870,7 @@ I was thinking
 about newts */ arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2891,7 +2891,7 @@ about newts */ arg
 func TestSpec_NoDecimalExponent(t *testing.T) {
 	input := `node 1e10`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "1e10"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -2925,7 +2925,7 @@ func Test_NodeFalse(t *testing.T) {
 	input := `node #false
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2947,7 +2947,7 @@ func Test_NodeTrue(t *testing.T) {
 	input := `node #true
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2968,7 +2968,7 @@ func Test_NodeTrue(t *testing.T) {
 func Test_NodeType(t *testing.T) {
 	input := `(type)node`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -2989,7 +2989,7 @@ func Test_NullArg(t *testing.T) {
 	input := `node #null
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3011,7 +3011,7 @@ func Test_NullPrefixInBareId(t *testing.T) {
 	input := `null_id
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3031,7 +3031,7 @@ func Test_NullPrefixInPropKey(t *testing.T) {
 	input := `node null_id=1
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3053,7 +3053,7 @@ func Test_NullProp(t *testing.T) {
 	input := `node prop=#null
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3082,7 +3082,7 @@ func TestSpec_NullPropKeyFail(t *testing.T) {
 func Test_NumericArg(t *testing.T) {
 	input := `node 15.7`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3103,7 +3103,7 @@ func Test_NumericArg(t *testing.T) {
 func Test_NumericProp(t *testing.T) {
 	input := `node prop=10.0`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3124,7 +3124,7 @@ func Test_NumericProp(t *testing.T) {
 func Test_Octal(t *testing.T) {
 	input := `node 0o76543210`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3145,7 +3145,7 @@ func Test_Octal(t *testing.T) {
 func Test_OnlyCr(t *testing.T) {
 	input := "\r"
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{},
 	}
@@ -3157,7 +3157,7 @@ func Test_OnlyCr(t *testing.T) {
 func Test_OnlyLineComment(t *testing.T) {
 	input := `// hi`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{},
 	}
@@ -3169,7 +3169,7 @@ func Test_OnlyLineComment(t *testing.T) {
 func Test_OnlyLineCommentCrlf(t *testing.T) {
 	input := "// comment\r\n"
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{},
 	}
@@ -3182,7 +3182,7 @@ func Test_OnlyLineCommentNewline(t *testing.T) {
 	input := `// hiiii
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{},
 	}
@@ -3195,7 +3195,7 @@ func TestSpec_OptionalChildSemicolon(t *testing.T) {
 	input := `node {foo;bar;baz}
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node",
 		Arguments:  []Value{},
@@ -3223,7 +3223,7 @@ func TestSpec_ParseAllArgTypes(t *testing.T) {
 	input := `node 1 1.0 1.0e10 1.0e-10 0x01 0o07 0b10 arg "arg" #"arg\"# #true #false #null
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -3252,7 +3252,7 @@ func TestSpec_ParseAllArgTypes(t *testing.T) {
 func Test_PositiveExponent(t *testing.T) {
 	input := `node 1.0e+10`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3273,7 +3273,7 @@ func Test_PositiveExponent(t *testing.T) {
 func Test_PositiveInt(t *testing.T) {
 	input := `node +10`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3296,7 +3296,7 @@ func Test_PreserveDuplicateNodes(t *testing.T) {
 node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3323,7 +3323,7 @@ func Test_PreserveNodeOrder(t *testing.T) {
 node5
 node1`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3355,7 +3355,7 @@ func Test_PropFalseType(t *testing.T) {
 	input := `node key=(type)#false
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3377,7 +3377,7 @@ func Test_PropFloatType(t *testing.T) {
 	input := `node key=(type)2.5E10
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3399,7 +3399,7 @@ func Test_PropHexType(t *testing.T) {
 	input := `node key=(type)0x10
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3421,7 +3421,7 @@ func Test_PropIdentifierType(t *testing.T) {
 	input := `node key=(type)str
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3443,7 +3443,7 @@ func Test_PropNullType(t *testing.T) {
 	input := `node key=(type)#null
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3465,7 +3465,7 @@ func TestSpec_PropRawStringType(t *testing.T) {
 	input := `node key=(type)#"str"#
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3487,7 +3487,7 @@ func Test_PropStringType(t *testing.T) {
 	input := `node key=(type)"str"
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3509,7 +3509,7 @@ func Test_PropTrueType(t *testing.T) {
 	input := `node key=(type)#true
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3531,7 +3531,7 @@ func TestSpec_PropType(t *testing.T) {
 	input := `node key=(type)#true
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:      "node",
 		Arguments: []Value{},
@@ -3549,7 +3549,7 @@ func Test_PropZeroType(t *testing.T) {
 	input := `node key=(type)0
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3571,7 +3571,7 @@ func Test_QuestionMarkBeforeNumber(t *testing.T) {
 	input := `node ?15
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3600,7 +3600,7 @@ func TestSpec_QuoteInBareIdFail(t *testing.T) {
 func TestSpec_QuotedArgType(t *testing.T) {
 	input := `node ("type/")10`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -3617,7 +3617,7 @@ func TestSpec_QuotedArgType(t *testing.T) {
 func Test_QuotedNodeName(t *testing.T) {
 	input := `"0node"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3637,7 +3637,7 @@ func TestSpec_QuotedNodeType(t *testing.T) {
 	input := `("type/")node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:           "node",
 		TypeAnnotation: "type/",
@@ -3653,7 +3653,7 @@ func TestSpec_QuotedNodeType(t *testing.T) {
 func Test_QuotedNumeric(t *testing.T) {
 	input := `node prop="10.0"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3675,7 +3675,7 @@ func TestSpec_QuotedPropName(t *testing.T) {
 	input := `node "0prop"=val
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3697,7 +3697,7 @@ func TestSpec_QuotedPropType(t *testing.T) {
 	input := `node key=("type/")#true
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:      "node",
 		Arguments: []Value{},
@@ -3715,7 +3715,7 @@ func Test_RNode(t *testing.T) {
 	input := `r "arg"
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3737,7 +3737,7 @@ func TestSpec_RawArgType(t *testing.T) {
 	input := `node (type)#true
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -3755,7 +3755,7 @@ func TestSpec_RawNodeName(t *testing.T) {
 	input := `#"\node"#
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3774,7 +3774,7 @@ func TestSpec_RawNodeName(t *testing.T) {
 func TestSpec_RawNodeType(t *testing.T) {
 	input := `(type)node`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:           "node",
 		TypeAnnotation: "type",
@@ -3791,7 +3791,7 @@ func TestSpec_RawPropType(t *testing.T) {
 	input := `node key=(type)#true
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:      "node",
 		Arguments: []Value{},
@@ -3810,7 +3810,7 @@ func TestSpec_RawStringArg(t *testing.T) {
 node_2 ##"#"arg\n"#and #stuff"##
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3840,7 +3840,7 @@ func TestSpec_RawStringBackslash(t *testing.T) {
 	input := `node #"\n"#
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: `\n`}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -3851,7 +3851,7 @@ func TestSpec_RawStringHashNoEsc(t *testing.T) {
 	input := `node #"#"#
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "#"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -3862,7 +3862,7 @@ func TestSpec_RawStringJustBackslash(t *testing.T) {
 	input := `node #"\"#
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: `\`}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -3883,7 +3883,7 @@ func TestSpec_RawStringMultipleHash(t *testing.T) {
 	input := `node ###""#"##"###
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: `"#"##`}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -3897,7 +3897,7 @@ world
 """#
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "hello\nworld\n"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -3909,7 +3909,7 @@ func TestSpec_RawStringProp(t *testing.T) {
 node_2 prop=##"#"arg#"#\n"##
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3939,7 +3939,7 @@ func TestSpec_RawStringQuote(t *testing.T) {
 	input := `node #"a"b"#
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: `a"b`}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -3950,7 +3950,7 @@ func Test_RepeatedArg(t *testing.T) {
 	input := `node arg arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3972,7 +3972,7 @@ func Test_RepeatedArg(t *testing.T) {
 func Test_RepeatedProp(t *testing.T) {
 	input := `node prop=10 prop=11`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -3995,7 +3995,7 @@ func Test_SameNameNodes(t *testing.T) {
 node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -4020,7 +4020,7 @@ node
 func Test_SciNotationLarge(t *testing.T) {
 	input := `node prop=1.23E+1000`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -4041,7 +4041,7 @@ func Test_SciNotationLarge(t *testing.T) {
 func Test_SciNotationSmall(t *testing.T) {
 	input := `node prop=1.23E-1000`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -4065,7 +4065,7 @@ func TestSpec_SemicolonAfterChild(t *testing.T) {
 };
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node",
 		Arguments:  []Value{},
@@ -4084,7 +4084,7 @@ func TestSpec_SemicolonInChild(t *testing.T) {
       node2;
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node1",
 		Arguments:  []Value{},
@@ -4109,7 +4109,7 @@ func TestSpec_SemicolonMissingAfterChildrenFail(t *testing.T) {
 func Test_SemicolonSeparated(t *testing.T) {
 	input := `node1;node2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -4134,7 +4134,7 @@ func Test_SemicolonSeparated(t *testing.T) {
 func Test_SemicolonSeparatedNodes(t *testing.T) {
 	input := `node1; node2; `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -4159,7 +4159,7 @@ func Test_SemicolonSeparatedNodes(t *testing.T) {
 func Test_SemicolonTerminated(t *testing.T) {
 	input := `node1;`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -4179,7 +4179,7 @@ func Test_SingleArg(t *testing.T) {
 	input := `node arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -4201,7 +4201,7 @@ func Test_SingleProp(t *testing.T) {
 	input := `node prop=val
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -4278,7 +4278,7 @@ func TestSpec_SlashdashArgAfterNewlineEsc(t *testing.T) {
     /- arg arg2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4297,7 +4297,7 @@ func TestSpec_SlashdashArgBeforeNewlineEsc(t *testing.T) {
     arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node",
 		Arguments:  []Value{},
@@ -4334,7 +4334,7 @@ func TestSpec_SlashdashBeforePropValueFail(t *testing.T) {
 	input := `node key = /-val etc
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4374,7 +4374,7 @@ func TestSpec_SlashdashChild(t *testing.T) {
 }
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node",
 		Arguments:  []Value{},
@@ -4403,7 +4403,7 @@ func TestSpec_SlashdashEmptyChild(t *testing.T) {
 }
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node",
 		Arguments:  []Value{},
@@ -4420,7 +4420,7 @@ func TestSpec_SlashdashEsclineBeforeArgType(t *testing.T) {
 (ty)arg1 arg2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4440,7 +4440,7 @@ func TestSpec_SlashdashEsclineBeforeChildren(t *testing.T) {
 }
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4460,7 +4460,7 @@ node1
 node2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node2",
 		Arguments:  []Value{},
@@ -4477,7 +4477,7 @@ func TestSpec_SlashdashFalseNode(t *testing.T) {
 not-a-node bar
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4508,7 +4508,7 @@ func TestSpec_SlashdashInSlashdash(t *testing.T) {
 	input := `/- node1 /- 1.0
 node2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node2",
 		Arguments:  []Value{},
@@ -4547,7 +4547,7 @@ here
 */ 2 3
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4566,7 +4566,7 @@ func TestSpec_SlashdashMultiLineCommentInline(t *testing.T) {
 	input := `node 1 /-/*two*/2 3
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4594,7 +4594,7 @@ func TestSpec_SlashdashMultipleChildBlocks(t *testing.T) {
 }
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4613,7 +4613,7 @@ func TestSpec_SlashdashMultipleChildBlocks(t *testing.T) {
 func TestSpec_SlashdashNegativeNumber(t *testing.T) {
 	input := `node /--1.0 2.0`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4634,7 +4634,7 @@ func TestSpec_SlashdashNewlineBeforeChildren(t *testing.T) {
 }
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4654,7 +4654,7 @@ func TestSpec_SlashdashNewlineBeforeEntry(t *testing.T) {
 2 3
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4685,7 +4685,7 @@ func TestSpec_SlashdashNodeInChild(t *testing.T) {
     /- node2
 }`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node1",
 		Arguments:  []Value{},
@@ -4731,7 +4731,7 @@ func TestSpec_SlashdashProp(t *testing.T) {
 	input := `node /- key=value arg
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4749,7 +4749,7 @@ func TestSpec_SlashdashRawPropKey(t *testing.T) {
 	input := `node /- key=value
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node",
 		Arguments:  []Value{},
@@ -4765,7 +4765,7 @@ func TestSpec_SlashdashRepeatedProp(t *testing.T) {
 	input := `node arg=correct /- arg=wrong
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:      "node",
 		Arguments: []Value{},
@@ -4784,7 +4784,7 @@ func TestSpec_SlashdashSingleLineCommentEntry(t *testing.T) {
 2 3
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -4805,7 +4805,7 @@ node1
 node2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node2",
 		Arguments:  []Value{},
@@ -4845,7 +4845,7 @@ func TestSpec_SpaceAroundPropMarker(t *testing.T) {
 	input := `node foo = bar
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:      "node",
 		Arguments: []Value{},
@@ -4894,7 +4894,7 @@ func TestSpec_SquareBracketInBareIdFail(t *testing.T) {
 func Test_StringArg(t *testing.T) {
 	input := `node "arg"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -4917,7 +4917,7 @@ func TestSpec_StringEscapedLiteralWhitespace(t *testing.T) {
 World \          Stuff"
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "Hello World Stuff"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -4927,7 +4927,7 @@ World \          Stuff"
 func Test_StringProp(t *testing.T) {
 	input := `node prop="val"`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -4949,7 +4949,7 @@ func TestSpec_TabSpace(t *testing.T) {
 	input := `node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node",
 		Arguments:  []Value{},
@@ -4965,7 +4965,7 @@ func TestSpec_TrailingCrlf(t *testing.T) {
 	input := `node
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:       "node",
 		Arguments:  []Value{},
@@ -4980,7 +4980,7 @@ func TestSpec_TrailingCrlf(t *testing.T) {
 func TestSpec_TrailingUnderscoreHex(t *testing.T) {
 	input := `node 0x123abc_`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "1194684", OriginalBase: NumberBaseHexadecimal}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -4991,7 +4991,7 @@ func TestSpec_TrailingUnderscoreOctal(t *testing.T) {
 	input := `node 0o123_
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "83", OriginalBase: NumberBaseOctal}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -5002,7 +5002,7 @@ func Test_TruePrefixInBareId(t *testing.T) {
 	input := `true_id
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -5022,7 +5022,7 @@ func Test_TruePrefixInPropKey(t *testing.T) {
 	input := `node true_id=1
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -5053,7 +5053,7 @@ func Test_TwoNodes(t *testing.T) {
 node2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -5110,7 +5110,7 @@ func TestSpec_UnderscoreBeforeNumber(t *testing.T) {
 	input := `node _15
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "_15"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -5121,7 +5121,7 @@ func TestSpec_UnderscoreInExponent(t *testing.T) {
 	input := `node 1.0e-10_0
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "1.0e-10_0"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -5132,7 +5132,7 @@ func TestSpec_UnderscoreInFloat(t *testing.T) {
 	input := `node 1_1.0
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "1_1.0"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -5142,7 +5142,7 @@ func TestSpec_UnderscoreInFloat(t *testing.T) {
 func TestSpec_UnderscoreInFraction(t *testing.T) {
 	input := `node 1.0_2`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "1.0_2"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -5153,7 +5153,7 @@ func TestSpec_UnderscoreInInt(t *testing.T) {
 	input := `node 1_0
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "1_0"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -5163,7 +5163,7 @@ func TestSpec_UnderscoreInInt(t *testing.T) {
 func TestSpec_UnderscoreInOctal(t *testing.T) {
 	input := `node 0o012_3456_7`
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "342391", OriginalBase: NumberBaseOctal}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -5354,7 +5354,7 @@ func TestSpec_UnicodeSilly(t *testing.T) {
 	input := `ノード　お名前=ฅ^•ﻌ•^ฅ
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name:      "ノード",
 		Arguments: []Value{},
@@ -5389,7 +5389,7 @@ func TestSpec_UnusualBareIdCharsInQuotedId(t *testing.T) {
 	input := `"foo123~!@$%^&*.:'|?+<>,` + "`" + `-_" weeee
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -5411,7 +5411,7 @@ func TestSpec_UnusualCharsInBareId(t *testing.T) {
 	input := `foo123~!@$%^&*.:'|?+<>,` + "`" + `-_ weeee
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{
@@ -5433,7 +5433,7 @@ func TestSpec_VerticalTabWhitespace(t *testing.T) {
 	input := `node argnode2 arg2
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
 		Name: "node",
 		Arguments: []Value{
@@ -5453,7 +5453,7 @@ func TestSpec_ZeroFloat(t *testing.T) {
 	input := `node 0.0
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "0.0"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
@@ -5464,7 +5464,7 @@ func Test_ZeroInt(t *testing.T) {
 	input := `node 0
 `
 
-	doc, err := New().Parse(input)
+	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
 		Nodes: []Node{
 			{

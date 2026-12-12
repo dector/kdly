@@ -77,7 +77,7 @@ func TestSerializeServerConfig(t *testing.T) {
 	assert.Equal(t, expected, result)
 
 	// Round-trip test: parse the serialized output
-	roundTrip, err := parser.New().Parse(result)
+	roundTrip, err := parser.New().WithPreserveComments(false).Parse(result)
 	assert.NoError(t, err)
 	assert.Equal(t, doc, roundTrip)
 }
@@ -158,7 +158,7 @@ func TestSerializeDatabaseConfig(t *testing.T) {
 	assert.Equal(t, expected, result)
 
 	// Round-trip test
-	roundTrip, err := parser.New().Parse(result)
+	roundTrip, err := parser.New().WithPreserveComments(false).Parse(result)
 	assert.NoError(t, err)
 	assert.Equal(t, doc, roundTrip)
 }
@@ -244,7 +244,7 @@ func TestSerializePackageWithDependencies(t *testing.T) {
 	assert.Equal(t, expected, result)
 
 	// Round-trip test
-	roundTrip, err := parser.New().Parse(result)
+	roundTrip, err := parser.New().WithPreserveComments(false).Parse(result)
 	assert.NoError(t, err)
 	assert.Equal(t, doc, roundTrip)
 }
@@ -330,7 +330,7 @@ func TestSerializeCIPipelineStage(t *testing.T) {
 	assert.Equal(t, expected, result)
 
 	// Round-trip test
-	roundTrip, err := parser.New().Parse(result)
+	roundTrip, err := parser.New().WithPreserveComments(false).Parse(result)
 	assert.NoError(t, err)
 	assert.Equal(t, doc, roundTrip)
 }
@@ -433,7 +433,7 @@ func TestSerializeLoggingConfig(t *testing.T) {
 	assert.Equal(t, expected, result)
 
 	// Round-trip test
-	roundTrip, err := parser.New().Parse(result)
+	roundTrip, err := parser.New().WithPreserveComments(false).Parse(result)
 	assert.NoError(t, err)
 	assert.Equal(t, doc, roundTrip)
 }
@@ -499,7 +499,7 @@ func TestSerializeMetricsWithMultipleArguments(t *testing.T) {
 	assert.Equal(t, expected, result)
 
 	// Round-trip test
-	roundTrip, err := parser.New().Parse(result)
+	roundTrip, err := parser.New().WithPreserveComments(false).Parse(result)
 	assert.NoError(t, err)
 	assert.Equal(t, doc, roundTrip)
 }
