@@ -12,18 +12,7 @@ func (p *Parser) parseValueWithOptionalTypeAnnotation() Value {
 			p.panicAt("type annotations are disabled")
 		}
 
-		p.advance() // skip '('
-
-		// Parse the type annotation token
 		typeAnnotation = p.parseTypeAnnotation()
-		p.skipInlineCommentsOnly()
-
-		// Expect closing ')'
-		if p.isEOF() || p.peek() != ')' {
-			p.panicAt("expected ')' after type annotation")
-		}
-		p.advance() // skip ')'
-		p.skipInlineCommentsOnly()
 	}
 
 	// Now parse the actual value

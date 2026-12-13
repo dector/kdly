@@ -444,7 +444,7 @@ func TestSlashdashComment_ChildrenBlock(t *testing.T) {
 }
 
 func TestSlashdashComment_MultipleElements(t *testing.T) {
-	input := `node /-"arg1" key=/-"val1" /-prop=5 "arg2"`
+	input := `node /-"arg1" /-key="val1" /-prop=5 "arg2"`
 
 	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{
@@ -454,10 +454,8 @@ func TestSlashdashComment_MultipleElements(t *testing.T) {
 				Arguments: []Value{
 					{Type: ValueTypeString, Value: "arg2"},
 				},
-				Properties: []Property{
-					{Key: "key", Value: Value{Type: ValueTypeString, Value: ""}},
-				},
-				Children: []Node{},
+				Properties: []Property{},
+				Children:   []Node{},
 			},
 		},
 	}
@@ -968,7 +966,7 @@ func TestQuotedMultilineString(t *testing.T) {
 			{
 				Name: "message",
 				Arguments: []Value{
-					{Type: ValueTypeString, Value: "hello\nworld\n"},
+					{Type: ValueTypeString, Value: "hello\nworld"},
 				},
 				Properties: []Property{},
 				Children:   []Node{},
@@ -1787,4 +1785,37 @@ func TestGoldenDataLocal(t *testing.T) {
 	t.Run("sample test", func(t *testing.T) {
 		// This test passes
 	})
+}
+
+func TestSlashdashInsideChildNode(t *testing.T) {
+	input := `parent { child "keep"/-1/-key=2 { grandchild }/-{ ignored } }`
+
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{{
+		Name:       "parent",
+		Arguments:  []Value{},
+		Properties: []Property{},
+		Children: []Node{{
+			Name:       "child",
+			Arguments:  []Value{{Type: ValueTypeString, Value: "keep"}},
+			Properties: []Property{},
+			Children:   []Node{{Name: "grandchild", Arguments: []Value{}, Properties: []Property{}, Children: []Node{}}},
+		}},
+	}}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
+}
+
+func TestMultilineStringNormalizesLiteralNewlines(t *testing.T) {
+	input := "node \"\"\"\r\nfirst\u2028second\\r\r\n\r\n\"\"\""
+
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{{
+		Name:       "node",
+		Arguments:  []Value{{Type: ValueTypeString, Value: "first\nsecond\r\n"}},
+		Properties: []Property{},
+		Children:   []Node{},
+	}}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
 }

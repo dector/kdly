@@ -25,7 +25,7 @@ func (p *Parser) parseAndAttachChildren(node *Node, span *nodeSpan) error {
 	return nil
 }
 
-func (p *Parser) parseIdentifierArgumentOrProperty(node *Node, allowCommentsAfterIdentifier bool, allowSlashdashValue bool) {
+func (p *Parser) parseIdentifierArgumentOrProperty(node *Node, allowCommentsAfterIdentifier bool) {
 	savedPos := p.pos
 	savedLine := p.line
 	savedCol := p.col
@@ -36,7 +36,7 @@ func (p *Parser) parseIdentifierArgumentOrProperty(node *Node, allowCommentsAfte
 	if allowCommentsAfterIdentifier {
 		p.skipInlineWhitespaceAndComments()
 	} else {
-		for !p.isEOF() && (p.peek() == ' ' || p.peek() == '\t' || p.peek() == '\v') {
+		for !p.isEOF() && isNonNewlineWhitespace(p.peek()) {
 			p.advance()
 		}
 	}
@@ -49,14 +49,7 @@ func (p *Parser) parseIdentifierArgumentOrProperty(node *Node, allowCommentsAfte
 		p.advance() // skip '='
 		p.skipInlineWhitespaceAndComments()
 
-		var propValue Value
-		if allowSlashdashValue && p.isSlashdash() {
-			_ = p.skipSlashdashValue()
-			p.nodeBodyPendingSeparator = true
-			propValue = Value{Type: ValueTypeString, Value: ""}
-		} else {
-			propValue = p.parseValueWithOptionalTypeAnnotation()
-		}
+		propValue := p.parseValueWithOptionalTypeAnnotation()
 
 		node.addOrUpdateProperty(identifier, propValue, p.allowDuplicateProperties)
 		return
@@ -77,7 +70,7 @@ func (p *Parser) parseIdentifierArgumentOrProperty(node *Node, allowCommentsAfte
 	})
 }
 
-func (p *Parser) parseQuotedStringArgumentOrProperty(node *Node, allowCommentsAfterIdentifier bool, allowSlashdashValue bool) {
+func (p *Parser) parseQuotedStringArgumentOrProperty(node *Node, allowCommentsAfterIdentifier bool) {
 	savedPos := p.pos
 	savedLine := p.line
 	savedCol := p.col
@@ -88,7 +81,7 @@ func (p *Parser) parseQuotedStringArgumentOrProperty(node *Node, allowCommentsAf
 	if allowCommentsAfterIdentifier {
 		p.skipInlineWhitespaceAndComments()
 	} else {
-		for !p.isEOF() && (p.peek() == ' ' || p.peek() == '\t' || p.peek() == '\v') {
+		for !p.isEOF() && isNonNewlineWhitespace(p.peek()) {
 			p.advance()
 		}
 	}
@@ -97,14 +90,7 @@ func (p *Parser) parseQuotedStringArgumentOrProperty(node *Node, allowCommentsAf
 		p.advance() // skip '='
 		p.skipInlineWhitespaceAndComments()
 
-		var propValue Value
-		if allowSlashdashValue && p.isSlashdash() {
-			_ = p.skipSlashdashValue()
-			p.nodeBodyPendingSeparator = true
-			propValue = Value{Type: ValueTypeString, Value: ""}
-		} else {
-			propValue = p.parseValueWithOptionalTypeAnnotation()
-		}
+		propValue := p.parseValueWithOptionalTypeAnnotation()
 
 		node.addOrUpdateProperty(identifier, propValue, p.allowDuplicateProperties)
 		return
@@ -139,8 +125,8 @@ func (p *Parser) isSlashdash() bool {
 	return p.input[p.pos+1] == '-'
 }
 
-// skipSlashdashValue skips a single argument or property value commented with slashdash (/-)
-// This can also skip children blocks
+// skipSlashdashValue skips a slashdashed argument, property, or child block.
+// It returns true if the skipped element was a child block.
 func (p *Parser) skipSlashdashValue() bool {
 	// Comments inside disabled syntax are retained only in the original source.
 	savedComments := len(p.comments)
@@ -186,6 +172,25 @@ func (p *Parser) skipSlashdashValue() bool {
 	return false
 }
 
+// skipSlashdashEntry reports whether the node body has reached a child block.
+func (p *Parser) skipSlashdashEntry(afterChildren bool) bool {
+	if p.skipSlashdashValue() {
+		return true
+	}
+	if afterChildren {
+		p.panicAt("only child blocks may follow a child block")
+	}
+	return false
+}
+
+func (p *Parser) skipTrailingSlashdashBlocks() {
+	p.skipInlineWhitespaceAndComments()
+	for p.isSlashdash() {
+		p.skipSlashdashEntry(true)
+		p.skipInlineWhitespaceAndComments()
+	}
+}
+
 // skipSlashdashNode skips a node that's commented out with slashdash (/-)
 func (p *Parser) skipSlashdashNode() {
 	// Comments inside disabled syntax are retained only in the original source.
@@ -201,13 +206,7 @@ func (p *Parser) skipSlashdashNode() {
 
 	// Skip optional type annotation before node name
 	if p.peek() == '(' {
-		p.advance() // skip '('
 		p.parseTypeAnnotation()
-		p.skipInlineCommentsOnly()
-		if !p.isEOF() && p.peek() == ')' {
-			p.advance() // skip ')'
-		}
-		p.skipInlineCommentsOnly()
 	}
 
 	// Skip the node name (quoted or bare identifier)
@@ -231,7 +230,7 @@ func (p *Parser) skipSlashdashNode() {
 		ch := p.peek()
 
 		// Node terminators
-		if ch == '\n' || ch == '\r' || ch == ';' {
+		if isNewline(ch) || ch == ';' {
 			p.advance()
 			break
 		}
@@ -348,14 +347,7 @@ func (p *Parser) parseChildren(parent *nodeSpan) ([]Node, error) {
 				return nil, fmt.Errorf("parse error at line %d, col %d: type annotations are disabled", p.line, p.col)
 			}
 
-			p.advance() // skip '('
 			nodeTypeAnnotation = p.parseTypeAnnotation()
-			p.skipInlineCommentsOnly()
-			if p.isEOF() || p.peek() != ')' {
-				return nil, fmt.Errorf("parse error at line %d, col %d: unterminated type annotation: expected ')'", p.line, p.col)
-			}
-			p.advance() // skip ')'
-			p.skipInlineCommentsOnly()
 		}
 
 		// Check if node name is quoted or bare
@@ -370,6 +362,7 @@ func (p *Parser) parseChildren(parent *nodeSpan) ([]Node, error) {
 		}
 
 		// Parse node body (arguments, properties, children)
+		afterChildren := false
 		for {
 			// Skip only spaces and tabs, not newlines (newlines terminate nodes)
 			span.end = p.pos
@@ -384,9 +377,14 @@ func (p *Parser) parseChildren(parent *nodeSpan) ([]Node, error) {
 			ch := p.peek()
 
 			// Check for newline or semicolon (node terminators)
-			if ch == '\n' || ch == ';' {
+			if isNewline(ch) || ch == ';' {
 				p.advance()
 				break
+			}
+
+			if p.isSlashdash() {
+				afterChildren = p.skipSlashdashEntry(afterChildren)
+				continue
 			}
 
 			// Check for children block
@@ -394,8 +392,13 @@ func (p *Parser) parseChildren(parent *nodeSpan) ([]Node, error) {
 				if err := p.parseAndAttachChildren(&childNode, &span); err != nil {
 					return nil, err
 				}
-				span.end, span.limit = p.pos, p.pos
+				span.end = p.pos
+				p.skipTrailingSlashdashBlocks()
+				span.limit = p.pos
 				break
+			}
+			if afterChildren {
+				p.panicAt("entries are not allowed after a child block")
 			}
 
 			// Check for arguments and properties
@@ -404,7 +407,7 @@ func (p *Parser) parseChildren(parent *nodeSpan) ([]Node, error) {
 				argValue := p.parseValueWithOptionalTypeAnnotation()
 				childNode.Arguments = append(childNode.Arguments, argValue)
 			} else if isIdentifierStart(ch) {
-				p.parseIdentifierArgumentOrProperty(&childNode, false, false)
+				p.parseIdentifierArgumentOrProperty(&childNode, false)
 			} else {
 				// Unknown character - might be end of node
 				break

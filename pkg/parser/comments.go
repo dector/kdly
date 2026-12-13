@@ -76,17 +76,12 @@ func (p *Parser) recordComment(start, end int) {
 func commentGap(input []rune) bool {
 	newlines := 0
 	for i, r := range input {
-		switch r {
-		case '\r':
-			newlines++
-		case '\n':
-			if i == 0 || input[i-1] != '\r' {
+		if isNewline(r) {
+			if r != '\n' || i == 0 || input[i-1] != '\r' {
 				newlines++
 			}
-		default:
-			if !isNonNewlineWhitespace(r) {
-				return true
-			}
+		} else if !isNonNewlineWhitespace(r) {
+			return true
 		}
 		if newlines > 1 {
 			return true
@@ -97,7 +92,7 @@ func commentGap(input []rune) bool {
 
 func (p *Parser) sameLine(from, to int) bool {
 	for _, r := range p.input[from:to] {
-		if r == '\r' || r == '\n' {
+		if isNewline(r) {
 			return false
 		}
 	}

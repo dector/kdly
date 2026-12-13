@@ -1367,9 +1367,10 @@ func TestSpec_EmptyStringArg(t *testing.T) {
 func TestSpec_EofAfterEscape(t *testing.T) {
 	input := `node \`
 
-	doc, err := New().Parse(input)
-	_ = doc
-	assert.Error(t, err)
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{}, Properties: []Property{}, Children: []Node{}}}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
 }
 
 func TestSpec_ErrBackslashInBareIdFail(t *testing.T) {
@@ -1450,7 +1451,7 @@ node \
 	assert.Len(t, doc.Nodes[0].Arguments, 5)
 	want := []string{
 		"Hello\n\tWorld",
-		"Hello\n\tWorld\n",
+		"Hello\n\tWorld",
 		"Hello\n\tWorld",
 		"Hello\n\tWorld",
 		"Hello\n\tWorld",
@@ -2130,7 +2131,7 @@ how goes?
 			{
 				Name: "node",
 				Arguments: []Value{
-					{Type: ValueTypeString, Value: "hey\neveryone\nhow goes?\n"},
+					{Type: ValueTypeString, Value: "hey\neveryone\nhow goes?"},
 				},
 				Properties: []Property{},
 				Children:   []Node{},
@@ -2156,7 +2157,7 @@ func TestSpec_MultilineRawStringContainingQuotes(t *testing.T) {
 			{
 				Name: "node",
 				Arguments: []Value{
-					{Type: ValueTypeString, Value: "\"\"\"triple-quote\"\"\"\n##\"too few quotes\"##\n#\"\"\"too few #\"\"\"#\n"},
+					{Type: ValueTypeString, Value: "\"\"\"triple-quote\"\"\"\n##\"too few quotes\"##\n#\"\"\"too few #\"\"\"#"},
 				},
 				Properties: []Property{},
 				Children:   []Node{},
@@ -2226,7 +2227,7 @@ func TestSpec_MultilineRawStringIndented(t *testing.T) {
 			{
 				Name: "node",
 				Arguments: []Value{
-					{Type: ValueTypeString, Value: "  hey\n everyone\n   how goes?\n"},
+					{Type: ValueTypeString, Value: "  hey\n everyone\n   how goes?"},
 				},
 				Properties: []Property{},
 				Children:   []Node{},
@@ -2303,7 +2304,7 @@ how goes?
 			{
 				Name: "node",
 				Arguments: []Value{
-					{Type: ValueTypeString, Value: "hey\neveryone\nhow goes?\n"},
+					{Type: ValueTypeString, Value: "hey\neveryone\nhow goes?"},
 				},
 				Properties: []Property{},
 				Children:   []Node{},
@@ -2327,7 +2328,7 @@ this string contains "quotes", twice""
 			{
 				Name: "node",
 				Arguments: []Value{
-					{Type: ValueTypeString, Value: "this string contains \"quotes\", twice\"\"\n"},
+					{Type: ValueTypeString, Value: "this string contains \"quotes\", twice\"\""},
 				},
 				Properties: []Property{},
 				Children:   []Node{},
@@ -2415,7 +2416,7 @@ func TestSpec_MultilineStringEscapeDelimiter(t *testing.T) {
 `
 
 	doc, err := New().WithPreserveComments(false).Parse(input)
-	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "\"\"\"\n"}}, Properties: []Property{}, Children: []Node{}}}}
+	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "\"\"\""}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
 	assert.Equal(t, want, doc)
@@ -2521,7 +2522,7 @@ func TestSpec_MultilineStringIndented(t *testing.T) {
 			{
 				Name: "node",
 				Arguments: []Value{
-					{Type: ValueTypeString, Value: "  hey\n everyone\n   how goes?\n"},
+					{Type: ValueTypeString, Value: "  hey\n everyone\n   how goes?"},
 				},
 				Properties: []Property{},
 				Children:   []Node{},
@@ -2570,6 +2571,28 @@ func TestSpec_MultilineStringNonMatchingPrefixCountErrorFail(t *testing.T) {
 	assert.Error(t, err)
 }
 
+func TestSpec_MultilineStringOnly1Quote(t *testing.T) {
+	input := "node \"\"\"\n\"\n\"\"\"\n"
+
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{
+		{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "\""}}, Properties: []Property{}, Children: []Node{}},
+	}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
+}
+
+func TestSpec_MultilineStringOnly2Quotes(t *testing.T) {
+	input := "node \"\"\"\n\"\"\n\"\"\"\n"
+
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{
+		{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "\"\""}}, Properties: []Property{}, Children: []Node{}},
+	}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
+}
+
 func TestSpec_MultilineStringSingleLineErrFail(t *testing.T) {
 	input := `node """one line"""`
 
@@ -2592,7 +2615,24 @@ how goes?
 }
 
 func TestSpec_MultilineStringWhitespaceOnly(t *testing.T) {
-	input := "node \"\" \"\" \"\" \"\\n\\n    \" \"\\n\"\n"
+	input := "// This file deliberately contains unusual whitespace\n" +
+		"// The first two strings are empty\n" +
+		"node \"\"\"\n" +
+		"\u2001 \t\"\"\" \"\"\"\n" +
+		"\u2007\t\u00a0\\\n" +
+		"   \u2009\u2000        \n" +
+		"\u2007\t\u00a0\"\"\" \"\"\"\n" +
+		"     \u2009\u2000                     \n" +
+		"\u2007\"\"\"\\\n" +
+		"    \\ // The next two strings contains only whitespace\n" +
+		"    \"\"\"\n" +
+		" \u00a0\u205f    \n" +
+		"       \n" +
+		" \u00a0\u205f   \\s \n" +
+		" \u00a0\u205f \"\"\" #\"\"\"\n" +
+		"\u00a0\u205f\u2009\u2000\n" +
+		"\n" +
+		"  \"\"\"#\n"
 
 	doc, err := New().WithPreserveComments(false).Parse(input)
 	want := &Document{Nodes: []Node{{
@@ -3898,7 +3938,7 @@ world
 `
 
 	doc, err := New().WithPreserveComments(false).Parse(input)
-	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "hello\nworld\n"}}, Properties: []Property{}, Children: []Node{}}}}
+	want := &Document{Nodes: []Node{{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "hello\nworld"}}, Properties: []Property{}, Children: []Node{}}}}
 
 	assert.NoError(t, err)
 	assert.Equal(t, want, doc)
@@ -4334,20 +4374,8 @@ func TestSpec_SlashdashBeforePropValueFail(t *testing.T) {
 	input := `node key = /-val etc
 `
 
-	doc, err := New().WithPreserveComments(false).Parse(input)
-	want := &Document{Nodes: []Node{{
-		Name: "node",
-		Arguments: []Value{
-			{Type: ValueTypeString, Value: "etc"},
-		},
-		Properties: []Property{
-			{Key: "key", Value: Value{Type: ValueTypeString, Value: ""}},
-		},
-		Children: []Node{},
-	}}}
-
-	assert.NoError(t, err)
-	assert.Equal(t, want, doc)
+	_, err := New().Parse(input)
+	assert.Error(t, err)
 }
 
 func TestSpec_SlashdashBeforeSemicolonFail(t *testing.T) {
@@ -4821,24 +4849,36 @@ func TestSpec_SpaceAfterArgType(t *testing.T) {
 	input := `node (type) 10
 `
 
-	_, err := New().Parse(input)
-	assert.Error(t, err)
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{
+		{Name: "node", Arguments: []Value{{Type: ValueTypeNumber, Value: "10", TypeAnnotation: "type"}}, Properties: []Property{}, Children: []Node{}},
+	}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
 }
 
 func TestSpec_SpaceAfterNodeType(t *testing.T) {
 	input := `(type) node
 `
 
-	_, err := New().Parse(input)
-	assert.Error(t, err)
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{
+		{Name: "node", TypeAnnotation: "type", Arguments: []Value{}, Properties: []Property{}, Children: []Node{}},
+	}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
 }
 
 func TestSpec_SpaceAfterPropType(t *testing.T) {
 	input := `node key=(type) #false
 `
 
-	_, err := New().Parse(input)
-	assert.Error(t, err)
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{
+		{Name: "node", Arguments: []Value{}, Properties: []Property{{Key: "key", Value: Value{Type: ValueTypeBoolean, Value: "false", TypeAnnotation: "type"}}}, Children: []Node{}},
+	}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
 }
 
 func TestSpec_SpaceAroundPropMarker(t *testing.T) {
@@ -4863,24 +4903,36 @@ func TestSpec_SpaceInArgType(t *testing.T) {
 	input := `node (type )#false
 `
 
-	_, err := New().Parse(input)
-	assert.Error(t, err)
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{
+		{Name: "node", Arguments: []Value{{Type: ValueTypeBoolean, Value: "false", TypeAnnotation: "type"}}, Properties: []Property{}, Children: []Node{}},
+	}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
 }
 
 func TestSpec_SpaceInNodeType(t *testing.T) {
 	input := `( type)node
 `
 
-	_, err := New().Parse(input)
-	assert.Error(t, err)
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{
+		{Name: "node", TypeAnnotation: "type", Arguments: []Value{}, Properties: []Property{}, Children: []Node{}},
+	}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
 }
 
 func TestSpec_SpaceInPropType(t *testing.T) {
 	input := `node key=(type )#false
 `
 
-	_, err := New().Parse(input)
-	assert.Error(t, err)
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{
+		{Name: "node", Arguments: []Value{}, Properties: []Property{{Key: "key", Value: Value{Type: ValueTypeBoolean, Value: "false", TypeAnnotation: "type"}}}, Children: []Node{}},
+	}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
 }
 
 func TestSpec_SquareBracketInBareIdFail(t *testing.T) {
@@ -5430,21 +5482,13 @@ func TestSpec_UnusualCharsInBareId(t *testing.T) {
 }
 
 func TestSpec_VerticalTabWhitespace(t *testing.T) {
-	input := `node argnode2 arg2
-`
+	input := "node arg\vnode2 arg2\n"
 
 	doc, err := New().WithPreserveComments(false).Parse(input)
-	want := &Document{Nodes: []Node{{
-		Name: "node",
-		Arguments: []Value{
-			{Type: ValueTypeString, Value: "arg"},
-			{Type: ValueTypeString, Value: "node2"},
-			{Type: ValueTypeString, Value: "arg2"},
-		},
-		Properties: []Property{},
-		Children:   []Node{},
-	}}}
-
+	want := &Document{Nodes: []Node{
+		{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "arg"}}, Properties: []Property{}, Children: []Node{}},
+		{Name: "node2", Arguments: []Value{{Type: ValueTypeString, Value: "arg2"}}, Properties: []Property{}, Children: []Node{}},
+	}}
 	assert.NoError(t, err)
 	assert.Equal(t, want, doc)
 }
@@ -5510,9 +5554,12 @@ func TestSpec_ZeroSpaceBeforeSlashdashArg(t *testing.T) {
 	input := `node "string"/-1
 `
 
-	_, err := New().Parse(input)
-
-	assert.Error(t, err)
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{
+		{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "string"}}, Properties: []Property{}, Children: []Node{}},
+	}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
 }
 
 func TestSpec_ZeroSpaceBeforeSlashdashChildren(t *testing.T) {
@@ -5520,16 +5567,23 @@ func TestSpec_ZeroSpaceBeforeSlashdashChildren(t *testing.T) {
 node "string" {}/-{}
 `
 
-	_, err := New().Parse(input)
-
-	assert.Error(t, err)
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{
+		{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "string"}}, Properties: []Property{}, Children: []Node{}},
+		{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "string"}}, Properties: []Property{}, Children: []Node{}},
+	}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
 }
 
 func TestSpec_ZeroSpaceBeforeSlashdashProp(t *testing.T) {
 	input := `node "string"/-foo=1
 `
 
-	_, err := New().Parse(input)
-
-	assert.Error(t, err)
+	doc, err := New().WithPreserveComments(false).Parse(input)
+	want := &Document{Nodes: []Node{
+		{Name: "node", Arguments: []Value{{Type: ValueTypeString, Value: "string"}}, Properties: []Property{}, Children: []Node{}},
+	}}
+	assert.NoError(t, err)
+	assert.Equal(t, want, doc)
 }

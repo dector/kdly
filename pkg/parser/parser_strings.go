@@ -1,31 +1,37 @@
 package parser
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
-func (p *Parser) consumeEscapedWhitespace(first rune) bool {
-	consumedNewline := false
-
-	if first == '\r' && !p.isEOF() && p.peek() == '\n' {
-		p.advance()
-		consumedNewline = true
+func (p *Parser) parseStringEscape() rune {
+	if p.isEOF() {
+		p.panicAt("unterminated string: EOF after backslash")
 	}
-
-	if first == '\n' || first == '\r' {
-		consumedNewline = true
+	ch := p.peek()
+	p.advance()
+	switch ch {
+	case '"', '\\':
+		return ch
+	case 'n':
+		return '\n'
+	case 'r':
+		return '\r'
+	case 't':
+		return '\t'
+	case 'b':
+		return '\b'
+	case 'f':
+		return '\f'
+	case 's':
+		return ' '
+	case 'u':
+		return p.parseUnicodeEscape()
+	default:
+		p.panicAt(fmt.Sprintf("invalid escape sequence: \\%c", ch))
+		return 0 // unreachable
 	}
-
-	for !p.isEOF() {
-		ch := p.peek()
-		if ch != ' ' && ch != '\t' && ch != '\n' && ch != '\r' {
-			break
-		}
-		if ch == '\n' || ch == '\r' {
-			consumedNewline = true
-		}
-		p.advance()
-	}
-
-	return consumedNewline
 }
 
 func (p *Parser) parseUnicodeEscape() rune {
@@ -128,18 +134,28 @@ func (p *Parser) parseIdentifier() string {
 	return string(p.input[start:p.pos])
 }
 
-// parseTypeAnnotation parses a type annotation token inside (...).
-// Type annotations can be bare identifiers or quoted strings.
+// parseTypeAnnotation consumes the annotation and any following node space.
 func (p *Parser) parseTypeAnnotation() string {
-	if p.isEOF() {
-		p.panicAt("expected type annotation")
+	p.advance() // skip '('
+	p.skipInlineWhitespaceAndComments()
+
+	var name string
+	switch {
+	case p.peek() == '"':
+		name = p.parseQuotedString()
+	case p.isRawString():
+		name = p.parseRawString()
+	default:
+		name = p.parseIdentifier()
 	}
 
-	if p.peek() == '"' {
-		return p.parseQuotedString()
+	p.skipInlineWhitespaceAndComments()
+	if p.peek() != ')' {
+		p.panicAt("unterminated type annotation: expected ')'")
 	}
-
-	return p.parseIdentifier()
+	p.advance()
+	p.skipInlineWhitespaceAndComments()
+	return name
 }
 
 // parseQuotedString parses a quoted string from the current position
@@ -152,83 +168,36 @@ func (p *Parser) parseQuotedString() string {
 	}
 	p.advance() // Skip first quote
 
-	// Check if this is a multiline string (""")
-	isMultiline := false
-	if !p.isEOF() && p.peek() == '"' {
+	if p.peek() == '"' {
 		p.advance() // Skip second quote
-		if !p.isEOF() && p.peek() == '"' {
-			p.advance() // Skip third quote
-			isMultiline = true
-
-			// Multiline strings must be followed by a newline
-			if p.isEOF() || p.peek() != '\n' {
-				p.panicAt("multiline string must be followed by newline")
-			}
-			p.advance() // Skip newline
-		} else {
-			// It was just an empty string ""
+		if p.peek() != '"' {
 			return ""
 		}
+		p.advance() // Skip third quote
+		if !p.consumeNewline() {
+			p.panicAt("multiline string must be followed by newline")
+		}
+		return p.parseMultilineString(0)
 	}
 
-	if isMultiline {
-		return p.parseMultilineString()
-	}
-
-	// Single-line string parsing
 	var result []rune
-
 	for !p.isEOF() {
 		ch := p.peek()
-
-		if ch == '\n' || ch == '\r' {
+		if isNewline(ch) {
 			p.panicAt("single-line string cannot contain newline")
 		}
-
-		if ch == '"' {
-			// End of string
-			p.advance() // Skip closing quote
+		p.advance()
+		switch ch {
+		case '"':
 			return string(result)
-		}
-
-		if ch == '\\' {
-			// Escape sequence
-			p.advance() // Skip backslash
-			if p.isEOF() {
-				p.panicAt("unterminated string: EOF after backslash")
+		case '\\':
+			if isWhitespace(p.peek()) {
+				p.skipWhitespace()
+			} else {
+				result = append(result, p.parseStringEscape())
 			}
-
-			escapeChar := p.peek()
-			p.advance()
-
-			switch escapeChar {
-			case '"':
-				result = append(result, '"')
-			case '\\':
-				result = append(result, '\\')
-			case 'n':
-				result = append(result, '\n')
-			case 'r':
-				result = append(result, '\r')
-			case 't':
-				result = append(result, '\t')
-			case 'b':
-				result = append(result, '\b')
-			case 'f':
-				result = append(result, '\f')
-			case 's':
-				result = append(result, ' ')
-			case 'u':
-				result = append(result, p.parseUnicodeEscape())
-			case ' ', '\t', '\n', '\r':
-				p.consumeEscapedWhitespace(escapeChar)
-			default:
-				p.panicAt(fmt.Sprintf("invalid escape sequence: \\%c", escapeChar))
-			}
-		} else {
-			// Regular character
+		default:
 			result = append(result, ch)
-			p.advance()
 		}
 	}
 
@@ -236,168 +205,58 @@ func (p *Parser) parseQuotedString() string {
 	return "" // unreachable
 }
 
-// parseMultilineString parses a multiline string (already past the opening """ and newline)
-// Handles dedentation based on the closing quotes' indentation
-func (p *Parser) parseMultilineString() string {
+// parseMultilineString starts after the opening newline. A nonzero hash count
+// marks a raw string, where backslashes are literal.
+func (p *Parser) parseMultilineString(hashCount int) string {
 	type multilineLine struct {
 		text          []rune
 		literalPrefix int
 	}
-
 	var lines []multilineLine
-	var currentLine []rune
-	literalPrefix := 0
-	prefixActive := true
-	currentLineHasWhitespaceEscape := false
-	sawWhitespaceEscape := false
+	var line multilineLine
 
-	// Parse lines until we find the closing """
 	for !p.isEOF() {
 		ch := p.peek()
-
-		if ch == '"' {
-			// Check if this is the closing """
-			if p.pos+2 < len(p.input) && p.input[p.pos+1] == '"' && p.input[p.pos+2] == '"' {
-				closingLine := multilineLine{
-					text:          append([]rune(nil), currentLine...),
-					literalPrefix: literalPrefix,
-				}
-				lines = append(lines, closingLine)
-				closingLineHasWhitespaceEscape := currentLineHasWhitespaceEscape
-
-				// Skip the closing """
+		switch {
+		case ch == '"' && p.isMultilineClose(hashCount):
+			if line.literalPrefix != len(line.text) {
+				p.panicAt("multiline string closing delimiter must follow only whitespace")
+			}
+			indent := line.text
+			for range 3 + hashCount {
 				p.advance()
-				p.advance()
-				p.advance()
+			}
 
-				// Dedent prefix comes from literal leading whitespace on the closing line.
-				dedentPrefixLen := 0
-				for dedentPrefixLen < len(closingLine.text) && isNonNewlineWhitespace(closingLine.text[dedentPrefixLen]) {
-					dedentPrefixLen++
+			var result []rune
+			for i, bodyLine := range lines {
+				if i > 0 {
+					result = append(result, '\n')
 				}
-				dedentPrefix := append([]rune(nil), closingLine.text[:dedentPrefixLen]...)
-
-				applyDedent := func(line multilineLine) []rune {
-					if len(line.text) == 0 {
-						return []rune{}
-					}
-					if len(line.text) < len(dedentPrefix) {
-						p.panicAt("multiline string line has insufficient indentation")
-					}
-					if line.literalPrefix < len(dedentPrefix) {
-						p.panicAt("multiline string has non-literal indentation prefix")
-					}
-					for i := 0; i < len(dedentPrefix); i++ {
-						if line.text[i] != dedentPrefix[i] {
-							p.panicAt("multiline string has inconsistent indentation characters")
-						}
-					}
-					return line.text[len(dedentPrefix):]
+				// Blank lines do not need to match the closing indentation.
+				if bodyLine.literalPrefix == len(bodyLine.text) {
+					continue
 				}
-
-				var result []rune
-				for i, line := range lines {
-					if i < len(lines)-1 {
-						stripped := applyDedent(line)
-						result = append(result, stripped...)
-						if i < len(lines)-2 {
-							result = append(result, '\n')
-						} else if !closingLineHasWhitespaceEscape && !sawWhitespaceEscape {
-							result = append(result, '\n')
-						}
-					} else {
-						stripped := applyDedent(line)
-						if len(stripped) > 0 {
-							result = append(result, stripped...)
-						}
-					}
+				if bodyLine.literalPrefix < len(indent) || !slices.Equal(bodyLine.text[:len(indent)], indent) {
+					p.panicAt("multiline string line does not match closing indentation")
 				}
-
-				return string(result)
+				result = append(result, bodyLine.text[len(indent):]...)
+			}
+			return string(result)
+		case p.consumeNewline():
+			lines = append(lines, line)
+			line = multilineLine{}
+		case ch == '\\' && hashCount == 0:
+			p.advance()
+			if isWhitespace(p.peek()) {
+				p.skipWhitespace()
 			} else {
-				// Just a regular quote character
-				currentLine = append(currentLine, ch)
-				prefixActive = false
-				p.advance()
+				line.text = append(line.text, p.parseStringEscape())
 			}
-		} else if ch == '\n' {
-			// End of line
-			lines = append(lines, multilineLine{text: append([]rune(nil), currentLine...), literalPrefix: literalPrefix})
-			currentLine = []rune{}
-			literalPrefix = 0
-			prefixActive = true
-			currentLineHasWhitespaceEscape = false
-			p.advance()
-		} else if ch == '\\' {
-			// Escape sequence
-			p.advance() // Skip backslash
-			if p.isEOF() {
-				p.panicAt("unterminated multiline string: EOF after backslash")
+		default:
+			if line.literalPrefix == len(line.text) && isNonNewlineWhitespace(ch) {
+				line.literalPrefix++
 			}
-
-			escapeChar := p.peek()
-			p.advance()
-
-			switch escapeChar {
-			case '"':
-				currentLine = append(currentLine, '"')
-				prefixActive = false
-			case '\\':
-				currentLine = append(currentLine, '\\')
-				prefixActive = false
-			case 'n':
-				currentLine = append(currentLine, '\n')
-				prefixActive = false
-			case 'r':
-				currentLine = append(currentLine, '\r')
-				prefixActive = false
-			case 't':
-				currentLine = append(currentLine, '\t')
-				prefixActive = false
-			case 'b':
-				currentLine = append(currentLine, '\b')
-				prefixActive = false
-			case 'f':
-				currentLine = append(currentLine, '\f')
-				prefixActive = false
-			case 's':
-				currentLine = append(currentLine, ' ')
-				prefixActive = false
-			case 'u':
-				r := p.parseUnicodeEscape()
-				currentLine = append(currentLine, r)
-				if prefixActive {
-					if isNonNewlineWhitespace(r) {
-						prefixActive = false
-					} else {
-						prefixActive = false
-					}
-				}
-			case ' ', '\t', '\n', '\r':
-				consumedNewline := p.consumeEscapedWhitespace(escapeChar)
-				currentLineHasWhitespaceEscape = true
-				sawWhitespaceEscape = true
-				prefixActive = false
-				if consumedNewline && p.pos+2 < len(p.input) && p.input[p.pos] == '"' && p.input[p.pos+1] == '"' && p.input[p.pos+2] == '"' {
-					for _, r := range currentLine {
-						if !isNonNewlineWhitespace(r) {
-							p.panicAt("multiline string cannot end with escaped trailing whitespace")
-						}
-					}
-				}
-			default:
-				p.panicAt(fmt.Sprintf("invalid escape sequence in multiline string: \\%c", escapeChar))
-			}
-		} else {
-			// Regular character
-			currentLine = append(currentLine, ch)
-			if prefixActive {
-				if isNonNewlineWhitespace(ch) {
-					literalPrefix++
-				} else {
-					prefixActive = false
-				}
-			}
+			line.text = append(line.text, ch)
 			p.advance()
 		}
 	}
@@ -406,107 +265,17 @@ func (p *Parser) parseMultilineString() string {
 	return "" // unreachable
 }
 
-// parseMultilineRawString parses a multiline raw string
-// Expects the opening #"""<newline> to already be consumed
-// hashCount is the number of # symbols before the opening """
-func (p *Parser) parseMultilineRawString(hashCount int) string {
-	var lines []string
-	var currentLine []rune
-
-	// Parse lines until we find the closing """#
-	for !p.isEOF() {
-		ch := p.peek()
-
-		if ch == '"' {
-			// Check if this is the closing """
-			if p.pos+2 < len(p.input) && p.input[p.pos+1] == '"' && p.input[p.pos+2] == '"' {
-				// Found potential closing """
-				// Check ahead for matching # symbols before committing
-				tempPos := p.pos + 3
-				closingHashCount := 0
-				for tempPos < len(p.input) && p.input[tempPos] == '#' {
-					closingHashCount++
-					tempPos++
-				}
-
-				// Check if we found the matching closing delimiter
-				if closingHashCount == hashCount {
-					// This is the real closing delimiter
-					// Save the current line first (this is the closing quotes line)
-					lines = append(lines, string(currentLine))
-
-					// Skip the closing """
-					p.advance()
-					p.advance()
-					p.advance()
-
-					// Skip the # symbols
-					for i := 0; i < closingHashCount; i++ {
-						p.advance()
-					}
-
-					lastLine := []rune(lines[len(lines)-1])
-					dedentPrefixLen := 0
-					for dedentPrefixLen < len(lastLine) && isNonNewlineWhitespace(lastLine[dedentPrefixLen]) {
-						dedentPrefixLen++
-					}
-					dedentPrefix := append([]rune(nil), lastLine[:dedentPrefixLen]...)
-
-					applyDedent := func(line string) []rune {
-						runes := []rune(line)
-						if len(runes) == 0 {
-							return []rune{}
-						}
-						if len(runes) < len(dedentPrefix) {
-							p.panicAt("multiline raw string line has insufficient indentation")
-						}
-						for i := 0; i < len(dedentPrefix); i++ {
-							if runes[i] != dedentPrefix[i] {
-								p.panicAt("multiline raw string has inconsistent indentation characters")
-							}
-						}
-						return runes[len(dedentPrefix):]
-					}
-
-					var result []rune
-					for i, line := range lines {
-						if i == len(lines)-1 {
-							stripped := applyDedent(line)
-							if len(stripped) > 0 {
-								result = append(result, stripped...)
-							}
-						} else {
-							stripped := applyDedent(line)
-							result = append(result, stripped...)
-							result = append(result, '\n')
-						}
-					}
-
-					return string(result)
-				} else {
-					// Not the closing delimiter, just treat """ as regular content
-					currentLine = append(currentLine, '"')
-					p.advance()
-				}
-			} else {
-				// Just a regular quote character
-				currentLine = append(currentLine, ch)
-				p.advance()
-			}
-		} else if ch == '\n' {
-			// End of line
-			lines = append(lines, string(currentLine))
-			currentLine = []rune{}
-			p.advance()
-		} else {
-			// Regular character (no escape processing in raw strings)
-			currentLine = append(currentLine, ch)
-			p.advance()
+func (p *Parser) isMultilineClose(hashCount int) bool {
+	end := p.pos + 3 + hashCount
+	if end > len(p.input) || p.input[p.pos+1] != '"' || p.input[p.pos+2] != '"' {
+		return false
+	}
+	for _, r := range p.input[p.pos+3 : end] {
+		if r != '#' {
+			return false
 		}
 	}
-
-	p.panicAt("unterminated multiline raw string: unexpected EOF")
-	return "" // unreachable
+	return hashCount == 0 || end == len(p.input) || p.input[end] != '#'
 }
 
 // isRawString checks if the current position is at the start of a raw string
@@ -549,22 +318,13 @@ func (p *Parser) parseRawString() string {
 	}
 	p.advance() // Skip first quote
 
-	// Check if this is a multiline raw string (""").
-	isMultiline := false
 	if p.pos+1 < len(p.input) && p.peek() == '"' && p.input[p.pos+1] == '"' {
 		p.advance() // Skip second quote
 		p.advance() // Skip third quote
-		isMultiline = true
-
-		// Multiline raw strings must be followed by a newline.
-		if p.isEOF() || p.peek() != '\n' {
+		if !p.consumeNewline() {
 			p.panicAt("multiline raw string must be followed by newline")
 		}
-		p.advance() // Skip newline
-	}
-
-	if isMultiline {
-		return p.parseMultilineRawString(hashCount)
+		return p.parseMultilineString(hashCount)
 	}
 
 	// Single-line raw string parsing
@@ -574,7 +334,7 @@ func (p *Parser) parseRawString() string {
 		ch := p.peek()
 
 		// Single-line raw strings cannot contain newlines
-		if ch == '\n' {
+		if isNewline(ch) {
 			p.panicAt("single-line raw string cannot contain newline")
 		}
 

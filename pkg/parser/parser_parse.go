@@ -14,8 +14,10 @@ func (p *Parser) validateDisallowedLiteralCodePoints() {
 			panic(fmt.Sprintf("parse error at line %d, col %d: disallowed literal code point U+%04X", line, col, r))
 		}
 
-		if r == '\n' {
-			line++
+		if isNewline(r) {
+			if r != '\n' || i == 0 || p.input[i-1] != '\r' {
+				line++
+			}
 			col = 1
 		} else {
 			col++
@@ -88,14 +90,7 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 						p.panicAt("type annotations are disabled")
 					}
 
-					p.advance() // skip '('
 					nodeTypeAnnotation = p.parseTypeAnnotation()
-					p.skipInlineCommentsOnly()
-					if p.isEOF() || p.peek() != ')' {
-						p.panicAt("unterminated type annotation: expected ')'")
-					}
-					p.advance() // skip ')'
-					p.skipInlineCommentsOnly()
 				}
 
 				// Transition to parsing node name based on next character
@@ -170,28 +165,23 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 				}
 				p.state = stDocumentEnd
 			} else if p.isSlashdash() {
-				if !hadSeparator {
-					p.panicAt("expected whitespace before slashdash")
-				}
-				// Slashdash comment - skip the next argument or property
-				if p.skipSlashdashValue() {
-					p.nodeBodySawChildBlock = true
-				}
+				// Slashdash is itself a separator and disables the next entry or block.
+				p.nodeBodySawChildBlock = p.skipSlashdashEntry(p.nodeBodySawChildBlock)
 				p.nodeBodyPendingSeparator = true
 				// Stay in stNodeBody to continue parsing
 			} else {
 				ch := p.peek()
 
-				if p.nodeBodySawChildBlock && ch != '\n' && ch != '\r' && ch != ';' && ch != '{' {
+				if p.nodeBodySawChildBlock && !isNewline(ch) && ch != ';' && ch != '{' {
 					p.panicAt("entries are not allowed after a child block")
 				}
 
-				if !hadSeparator && ch != '\n' && ch != '\r' && ch != ';' && ch != '{' {
+				if !hadSeparator && !isNewline(ch) && ch != ';' && ch != '{' {
 					p.panicAt("expected whitespace before value")
 				}
 
 				// Check for newline or semicolon (node terminators)
-				if ch == '\n' || ch == '\r' || ch == ';' {
+				if isNewline(ch) || ch == ';' {
 					// Node is complete
 					if currentNode != nil {
 						finishNode()
@@ -203,7 +193,7 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 					p.state = stArgumentValue
 				} else if ch == '"' {
 					if currentNode != nil {
-						p.parseQuotedStringArgumentOrProperty(currentNode, true, true)
+						p.parseQuotedStringArgumentOrProperty(currentNode, true)
 					}
 				} else if ch == '{' {
 					// Children block
@@ -214,14 +204,8 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 						p.nodeBodySawChildBlock = true
 						span.end = p.pos
 
-						p.skipInlineWhitespaceAndComments()
-						for p.isSlashdash() {
-							if !p.skipSlashdashValue() {
-								p.panicAt("only child blocks may follow a child block")
-							}
-							p.skipInlineWhitespaceAndComments()
-						}
-						if !p.isEOF() && p.peek() != '\n' && p.peek() != '\r' && p.peek() != ';' {
+						p.skipTrailingSlashdashBlocks()
+						if !p.isEOF() && !isNewline(p.peek()) && p.peek() != ';' {
 							p.panicAt("expected node terminator after children block")
 						}
 						span.limit = p.pos
@@ -251,7 +235,7 @@ func (p *Parser) Parse(input string) (doc *Document, err error) {
 					p.state = stArgumentValue
 				} else if isIdentifierStart(ch) {
 					if currentNode != nil {
-						p.parseIdentifierArgumentOrProperty(currentNode, true, true)
+						p.parseIdentifierArgumentOrProperty(currentNode, true)
 					}
 				} else {
 					p.panicAt(fmt.Sprintf("unexpected character in node body: '%c'", ch))

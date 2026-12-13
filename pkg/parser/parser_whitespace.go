@@ -1,10 +1,8 @@
 package parser
 
 // isNonNewlineWhitespace checks if a rune is whitespace that is not a newline.
-// This includes KDL v2 unicode-space code points plus legacy VT handling kept
-// for compatibility with existing parser behavior.
 func isNonNewlineWhitespace(r rune) bool {
-	if r == '\t' || r == ' ' || r == '\v' {
+	if r == '\t' || r == ' ' {
 		return true
 	}
 
@@ -16,9 +14,28 @@ func isNonNewlineWhitespace(r rune) bool {
 	return r >= '\u2000' && r <= '\u200a'
 }
 
-// isWhitespace checks if a rune is whitespace (space, tab, newline, carriage return)
+func isNewline(r rune) bool {
+	switch r {
+	case '\r', '\n', '\v', '\f', '\u0085', '\u2028', '\u2029':
+		return true
+	}
+	return false
+}
+
+func (p *Parser) consumeNewline() bool {
+	ch := p.peek()
+	if !isNewline(ch) {
+		return false
+	}
+	p.advance()
+	if ch == '\r' && p.peek() == '\n' {
+		p.advance()
+	}
+	return true
+}
+
 func isWhitespace(r rune) bool {
-	return isNonNewlineWhitespace(r) || r == '\n' || r == '\r'
+	return isNonNewlineWhitespace(r) || isNewline(r)
 }
 
 func isDisallowedLiteralCodePoint(r rune) bool {
@@ -65,16 +82,7 @@ func (p *Parser) trySkipEscapedNewline() bool {
 		p.skipInlineComments()
 	}
 
-	if !p.isEOF() && p.peek() == '\n' {
-		p.advance()
-		return true
-	}
-
-	if !p.isEOF() && p.peek() == '\r' {
-		p.advance()
-		if !p.isEOF() && p.peek() == '\n' {
-			p.advance()
-		}
+	if p.consumeNewline() || p.isEOF() {
 		return true
 	}
 
@@ -99,8 +107,8 @@ func (p *Parser) skipComments() bool {
 	if !p.skipInlineComments() {
 		return false
 	}
-	if lineComment && p.peek() == '\n' {
-		p.advance()
+	if lineComment {
+		p.consumeNewline()
 	}
 	return true
 }
@@ -132,7 +140,7 @@ func (p *Parser) skipInlineComments() bool {
 	if nextCh == '/' {
 		p.advance() // skip first /
 		p.advance() // skip second /
-		for !p.isEOF() && p.peek() != '\n' && p.peek() != '\r' {
+		for !p.isEOF() && !isNewline(p.peek()) {
 			p.advance()
 		}
 		p.recordComment(start, p.pos)
@@ -183,33 +191,14 @@ func (p *Parser) skipInlineWhitespaceAndComments() {
 		}
 
 		// Try to skip comments
-		if p.skipInlineComments() {
-			if allowCommentNewline && !p.isEOF() {
-				if p.peek() == '\n' {
-					p.advance()
-					continue
-				}
-				if p.peek() == '\r' {
-					p.advance()
-					if !p.isEOF() && p.peek() == '\n' {
-						p.advance()
-					}
-					continue
-				}
-			}
+		if p.skipInlineComments() && allowCommentNewline && p.consumeNewline() {
+			continue
 		}
 
 		// If position didn't change, we're done
 		if p.pos == startPos {
 			break
 		}
-	}
-}
-
-// skipInlineCommentsOnly skips inline comments without consuming whitespace.
-// This is used in places where spaces are not allowed but comments are.
-func (p *Parser) skipInlineCommentsOnly() {
-	for p.skipInlineComments() {
 	}
 }
 

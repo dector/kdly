@@ -79,8 +79,10 @@ func (p *Parser) advance() {
 		return
 	}
 
-	if p.input[p.pos] == '\n' {
-		p.line++
+	if r := p.peek(); isNewline(r) {
+		if r != '\n' || p.pos == 0 || p.input[p.pos-1] != '\r' {
+			p.line++
+		}
 		p.col = 1
 	} else {
 		p.col++
