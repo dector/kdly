@@ -1,0 +1,62 @@
+name: KDL conformance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start report
+        run: printf 'Official KDL compatibility suite\n' > "$RUNNER_TEMP/test_results.txt"
+
+      - name: Check out kdly
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Record parser commit
+        run: |
+          parser_commit=$(git rev-parse HEAD)
+          printf 'Parser commit: %s\n' "$parser_commit" >> "$RUNNER_TEMP/test_results.txt"
+
+      - name: Check out official KDL suite
+        uses: actions/checkout@v4
+        with:
+          repository: kdl-org/kdl
+          ref: 89c1087d5e7f530de328f18b6a0fad54ca8ea227
+          path: upstream-kdl
+          persist-credentials: false
+
+      - name: Record suite commit
+        run: |
+          suite_commit=$(git -C upstream-kdl rev-parse HEAD)
+          printf 'Test suite commit: %s\n\n' "$suite_commit" >> "$RUNNER_TEMP/test_results.txt"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build conformance runner
+        run: go build -o "$RUNNER_TEMP/kdl-conformance" ./cmd/kdl-conformance
+
+      - name: Run conformance suite
+        id: run_suite
+        run: |
+          "$RUNNER_TEMP/kdl-conformance" upstream-kdl/tests/test_cases >> "$RUNNER_TEMP/test_results.txt" 2>&1
+
+      - name: Record setup failure
+        if: ${{ always() && steps.run_suite.outcome == 'skipped' }}
+        run: printf '\nSuite did not run. See the workflow log for setup errors.\n' >> "$RUNNER_TEMP/test_results.txt"
+
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: kdl-conformance-results
+          path: ${{ runner.temp }}/test_results.txt
+          if-no-files-found: error
