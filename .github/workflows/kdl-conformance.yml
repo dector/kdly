@@ -47,7 +47,23 @@ jobs:
       - name: Run conformance suite
         id: run_suite
         run: |
-          "$RUNNER_TEMP/kdl-conformance" upstream-kdl/tests/test_cases >> "$RUNNER_TEMP/test_results.txt" 2>&1
+          output="$RUNNER_TEMP/conformance-output.txt"
+          summary="$RUNNER_TEMP/conformance-summary.txt"
+          status=0
+          "$RUNNER_TEMP/kdl-conformance" upstream-kdl/tests/test_cases > "$output" 2>&1 || status=$?
+          cat "$output" >> "$RUNNER_TEMP/test_results.txt"
+
+          # The runner prints per-case results before the summary and failure details.
+          sed -n '/^Tests Total: /,$p' "$output" > "$summary"
+          if [ ! -s "$summary" ]; then
+            summary="$output"
+          fi
+          cat "$summary"
+          {
+            printf '### KDL conformance\n\n'
+            sed 's/^/    /' "$summary"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
       - name: Record setup failure
         if: ${{ always() && steps.run_suite.outcome == 'skipped' }}

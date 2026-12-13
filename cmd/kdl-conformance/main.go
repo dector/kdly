@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"math/big"
 	"os"
@@ -9,6 +10,8 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+
+	"github.com/pmezard/go-difflib/difflib"
 
 	"github.com/dector/kdly"
 )
@@ -40,7 +43,11 @@ func run(suite string) (int, error) {
 		return 0, fmt.Errorf("%s is not a directory", expectedDir)
 	}
 
-	var failures []string
+	type failure struct {
+		message string
+		diff    string
+	}
+	var failures []failure
 	total := 0
 	for _, entry := range entries {
 		name := entry.Name()
@@ -48,10 +55,10 @@ func run(suite string) (int, error) {
 			continue
 		}
 		total++
-		if err := checkCase(suite, name); err != nil {
-			failure := fmt.Sprintf("%s: %s", name, err)
-			failures = append(failures, failure)
-			fmt.Printf("FAIL %s\n", failure)
+		if diff, err := checkCase(suite, name); err != nil {
+			message := fmt.Sprintf("%s: %s", name, err)
+			failures = append(failures, failure{message, diff})
+			fmt.Printf("FAIL %s\n", message)
 		} else {
 			fmt.Printf("PASS %s\n", name)
 		}
@@ -62,7 +69,10 @@ func run(suite string) (int, error) {
 
 	fmt.Printf("\nTests Total: %d\nPassed: %d\nFailed: %d\n\nFailed tests:\n", total, total-len(failures), len(failures))
 	for _, failure := range failures {
-		fmt.Printf("- %s\n", failure)
+		fmt.Printf("- %s\n", failure.message)
+		if failure.diff != "" {
+			fmt.Printf("%s\n", failure.diff)
+		}
 	}
 	if len(failures) == 0 {
 		fmt.Println("None")
@@ -70,35 +80,60 @@ func run(suite string) (int, error) {
 	return len(failures), nil
 }
 
-func checkCase(suite, name string) error {
+func checkCase(suite, name string) (string, error) {
 	input, err := os.ReadFile(filepath.Join(suite, "input", name))
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	actual, parseErr := kdly.NewParser().WithNoComments().Parse(string(input))
 	if strings.HasSuffix(name, "_fail.kdl") {
 		if parseErr == nil {
-			return fmt.Errorf("parser accepted invalid input")
+			diff := unifiedDiff("parse error\n", formatNodes(normalizeNodes(actual.Nodes)))
+			return diff, fmt.Errorf("parser accepted invalid input")
 		}
-		return nil
-	}
-	if parseErr != nil {
-		return fmt.Errorf("parser rejected valid input: %w", parseErr)
+		return "", nil
 	}
 
 	expected, err := os.ReadFile(filepath.Join(suite, "expected_kdl", name))
 	if err != nil {
-		return err
+		return "", err
 	}
+	if parseErr != nil {
+		diff := unifiedDiff(string(expected), fmt.Sprintf("parse error: %v\n", parseErr))
+		return diff, fmt.Errorf("parser rejected valid input: %w", parseErr)
+	}
+
 	want, err := kdly.NewParser().WithNoComments().Parse(string(expected))
 	if err != nil {
-		return fmt.Errorf("parser rejected the expected fixture: %w", err)
+		return "", fmt.Errorf("parser rejected the expected fixture: %w", err)
 	}
-	if !reflect.DeepEqual(normalizeNodes(actual.Nodes), normalizeNodes(want.Nodes)) {
-		return fmt.Errorf("parsed document differs from expected fixture")
+	actualNodes, expectedNodes := normalizeNodes(actual.Nodes), normalizeNodes(want.Nodes)
+	if !reflect.DeepEqual(actualNodes, expectedNodes) {
+		diff := unifiedDiff(formatNodes(expectedNodes), formatNodes(actualNodes))
+		return diff, fmt.Errorf("parsed document differs from expected fixture")
 	}
-	return nil
+	return "", nil
+}
+
+func formatNodes(nodes []kdly.Node) string {
+	text, err := json.MarshalIndent(nodes, "", "  ")
+	if err != nil {
+		return fmt.Sprintf("%#v\n", nodes)
+	}
+	return string(text) + "\n"
+}
+
+func unifiedDiff(expected, actual string) string {
+	// The diff is written to an in-memory buffer, so it cannot return a write error.
+	diff, _ := difflib.GetUnifiedDiffString(difflib.UnifiedDiff{
+		A:        difflib.SplitLines(expected),
+		B:        difflib.SplitLines(actual),
+		FromFile: "expected",
+		ToFile:   "actual",
+		Context:  3,
+	})
+	return diff
 }
 
 // The suite ignores property order, empty child blocks, and numeric spelling.
