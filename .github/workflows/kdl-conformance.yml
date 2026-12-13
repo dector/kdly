@@ -1,6 +1,7 @@
 name: KDL conformance
 
 on:
+  push:
   workflow_dispatch:
 
 permissions:
